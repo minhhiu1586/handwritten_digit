@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.env
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Dữ liệu thô và ảnh ngoài kích thước lớn
+data/raw/
+data/external/*/*
+!data/external/*/.gitkeep
+
+# Trọng số mô hình sau huấn luyện (lưu ngoài Git hoặc chia sẻ nội bộ)
+*.keras
+*.h5
+
+# Hệ điều hành & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

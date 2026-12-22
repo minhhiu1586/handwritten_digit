@@ -1,0 +1,21 @@
+# Thư viện dùng chung cho cả Docker và môi trường Python local (Python 3.11)
+# Framework học sâu (CPU)
+tensorflow==2.17.0
+
+# Xử lý ảnh và tính toán khoa học
+numpy==1.26.4
+opencv-python-headless==4.10.0.84
+Pillow==10.4.0
+scikit-learn==1.5.2
+pandas==2.2.3
+
+# Trực quan hóa biểu đồ
+matplotlib==3.9.2
+seaborn==0.13.2
+
+# Giao diện demo (hỗ trợ tải ảnh và vẽ trực tiếp)
+streamlit==1.39.0
+streamlit-drawable-canvas==0.9.3
+
+# Kiểm thử tự động
+pytest==8.3.3

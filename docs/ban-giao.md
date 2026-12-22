@@ -1,0 +1,14 @@
+# Mốc phối hợp trong 4 tuần
+
+| Hạn | Bàn giao | Nội dung | Cách kiểm tra |
+| --- | --- | --- | --- |
+| T1 · N2 | Hiếu → Cương, Hiền | Chỉ số chia tập và ảnh mẫu | Đọc được 10 ảnh khác nhãn, trùng khớp mã ảnh trên ba máy. |
+| T1 · N4 | Cương → Hiếu, Hiền | preprocess_mnist | Từ uint8 (N,28,28) sang float32 (N,28,28,1) trong [0,1]. |
+| T1 · N7 | Hiếu → Cương, Hiền | baseline.keras và cấu hình | Từng hàng có 10 xác suất, tổng xấp xỉ 1. Hai bạn tái hiện nhãn mẫu. |
+| T2 · N2 | Cương → Hiền | preprocess_external_image và augment_image | Ảnh nền sáng có nét sáng trên nền tối sau xử lý. Ảnh trống bị từ chối. Chỉ tăng cường ngẫu nhiên khi train. |
+| T2 · N2–3 | Cương → Hiếu → Hiền | Dự đoán validation và ảnh sai | Tra được ảnh gốc theo sample_id. Chọn một lỗi cần kiểm chứng. |
+| T2 · N7 | Cả nhóm → Hiếu | Ảnh ngoài có nhãn | Nếu thu 100 ảnh/người, mỗi số 10 mẫu. Tách trước ảnh dùng phát triển và ảnh đánh giá cuối, không dùng ảnh lặp. |
+| T3 · N2–3 | Hiền → Cương, Hiếu | improved.keras, cấu hình và ảnh biến đổi | Chốt lựa chọn từ validation. Cố định mức nhiễu, góc xoay, độ mờ và danh sách mẫu cho cả hai mô hình. |
+| T3 · N6 | Cương → Hiếu, Hiền | metrics.csv và predictions.csv | Khớp số ảnh từng điều kiện. Từ đây Hiếu lập ma trận, Hiền so sánh. |
+| T4 · N1–4 | Cả nhóm → Hiền → Cương | Bản thảo, hình, nguồn và bảng đối chiếu | Hiền kiểm tra đủ nội dung, Cương kiểm tra hình thức, Hiếu xác nhận trích dẫn và số liệu. |
+| T4 · N7 | Cả nhóm | Demo và bản nộp | Chạy thử ảnh chuẩn, ảnh giấy, ảnh trống trên máy khác. Mỗi người giải thích một kết quả và một hạn chế. |

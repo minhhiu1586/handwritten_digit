@@ -1,0 +1,1 @@
+run_id,version,seed,preprocessing,augmentation,batch_size,epochs,learning_rate,model_path,hardware,notes
