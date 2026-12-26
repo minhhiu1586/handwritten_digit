@@ -1,17 +1,17 @@
-# Nhật ký tiến độ · Nguyễn Minh Hiếu (SV2)
+# Nhật ký tiến độ của Nguyễn Minh Hiếu (SV2)
 
-> Cập nhật liên tục sau mỗi phiên làm việc hoặc mỗi Pull Request đã merge.
+Cập nhật sau mỗi phiên làm việc hoặc sau khi merge Pull Request.
 
-## Tóm tắt trạng thái hiện tại
+## Trạng thái hiện tại
 
-- **Mục 2.1** (Chuẩn bị & chia tập dữ liệu): Chưa bắt đầu
-- **Mục 1.3** (Xây dựng & huấn luyện CNN cơ bản): Chưa bắt đầu
-- **Mục 2.3** (Phân tích lỗi & Confusion Matrix): Chưa bắt đầu
-- **Mục 3.3** (Trực quan hóa & chuẩn hóa hình ảnh): Chưa bắt đầu
-- **Mục 3.4** (Quản lý nguồn tài liệu & trích dẫn): Chưa bắt đầu
+- `M2.1` (Chuẩn bị và chia tập dữ liệu): Chưa bắt đầu
+- `M1.3` (Xây dựng và huấn luyện CNN cơ bản): Chưa bắt đầu
+- `M2.3` (Phân tích lỗi và Confusion Matrix): Chưa bắt đầu
+- `M3.3` (Trực quan hóa và chuẩn hóa hình ảnh): Chưa bắt đầu
+- `M3.4` (Quản lý nguồn tài liệu và trích dẫn): Chưa bắt đầu
 
 ## Nhật ký theo ngày
 
-| Ngày | Nhánh / Commit | Công việc đã hoàn thành | Tệp / Minh chứng | Vướng mắc & Bước tiếp theo |
+| Ngày | Nhánh / Commit | Công việc đã hoàn thành | Tệp / Minh chứng | Ghi chú / Việc tiếp theo |
 | --- | --- | --- | --- | --- |
-| — | — | Khởi tạo bộ khung dự án theo cấu trúc module + Docker | `README.md`, `src/`, `Dockerfile` | Triển khai `src/data/dataset.py` và bàn giao `data/splits/` vào T1 · N2 |
+| 2026-12-26 | `develop` | Khởi tạo bộ khung dự án theo cấu trúc module, Docker và nội quy Git | `README.md`, `src/`, `Dockerfile`, `CONTRIBUTING.md` | Triển khai `src/data/dataset.py` và bàn giao `data/splits/` vào T1 N2 |

@@ -12,7 +12,7 @@ services:
       - ./data:/app/data
       - ./models:/app/models
       - ./results:/app/results
-      - ./reports:/app/reports
+      - ./docs:/app/docs
     environment:
       - PYTHONPATH=/app
       - TF_CPP_MIN_LOG_LEVEL=2

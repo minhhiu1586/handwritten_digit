@@ -1,9 +1,9 @@
 """Lê Nguyễn Thanh Hiền (SV3) | Mục 1.5 | Khung triển khai.
 
 Giao diện demo Streamlit:
-- Tải ảnh chữ số viết tay (và vẽ trực tiếp nếu mở rộng).
-- Hiển thị ảnh gốc và các bước ảnh trung gian sau tiền xử lý.
-- Lựa chọn mô hình CNN cơ bản hoặc CNN cải tiến.
+- Đầu vào: tải ảnh từ máy, chụp ảnh bằng camera (st.camera_input), hoặc vẽ trực tiếp (streamlit-drawable-canvas).
+- Hiển thị ảnh gốc và các ảnh trung gian của từng bước tiền xử lý.
+- Lựa chọn mô hình CNN cơ bản (V0) hoặc CNN cải tiến (V1–V3).
 - Hiển thị kết quả dự đoán và biểu đồ xác suất 10 chữ số (0–9).
 - Xử lý và cảnh báo rõ ràng đối với ảnh trống.
 
