@@ -1,7 +1,7 @@
 """Nguyễn Minh Hiếu (SV2) | Mục 3.3 | Khung triển khai.
 
 Chuẩn hóa biểu đồ, sơ đồ kiến trúc, đường học (Accuracy/Loss), Feature Map và
-biểu đồ so sánh từ số liệu đã khóa; xuất hình ảnh rõ nét vào reports/figures/.
+biểu đồ so sánh từ số liệu đã khóa; xuất hình ảnh rõ nét vào results/figures/.
 """
 
 from pathlib import Path

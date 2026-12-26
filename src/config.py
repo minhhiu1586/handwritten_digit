@@ -23,14 +23,15 @@ IMPROVED_MODEL_DIR = MODELS_DIR / "improved"
 BASELINE_MODEL_PATH = BASELINE_MODEL_DIR / "baseline.keras"
 IMPROVED_MODEL_PATH = IMPROVED_MODEL_DIR / "improved.keras"
 
-# Thư mục kết quả thực nghiệm và báo cáo
+# Thư mục kết quả thực nghiệm và hình ảnh báo cáo
 RESULTS_DIR = PROJECT_ROOT / "results"
 RUNS_DIR = RESULTS_DIR / "runs"
 ANALYSIS_DIR = RESULTS_DIR / "analysis"
 COMPARISONS_DIR = RESULTS_DIR / "comparisons"
+DEMO_DIR = RESULTS_DIR / "demo"
+FIGURES_DIR = RESULTS_DIR / "figures"
 TEMPLATES_DIR = RESULTS_DIR / "templates"
-REPORTS_DIR = PROJECT_ROOT / "reports"
-FIGURES_DIR = REPORTS_DIR / "figures"
+DOCS_DIR = PROJECT_ROOT / "docs"
 
 # Quy ước dữ liệu & ảnh đầu vào CNN (TensorFlow/Keras)
 IMAGE_SIZE = 28

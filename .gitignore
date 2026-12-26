@@ -4,9 +4,14 @@ __pycache__/
 *$py.class
 .venv/
 venv/
-.env
 .pytest_cache/
 .ipynb_checkpoints/
+
+# Biến môi trường và khóa bí mật
+.env
+.env.local
+.env.*.local
+*.pem
 
 # Dữ liệu thô và ảnh ngoài kích thước lớn
 data/raw/
@@ -17,8 +22,25 @@ data/external/*/*
 *.keras
 *.h5
 
-# Hệ điều hành & IDE
+# Tệp tạm và log
+*.log
+tmp/
+
+# Tệp khóa tạm của Microsoft Office
+~$*.xlsx
+~$*.docx
+~$*.pptx
+
+# Hệ điều hành và IDE
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+
+# Quy tắc cho trợ lý AI cục bộ (giữ ở máy local, không đẩy lên GitHub)
+AGENTS.md
+CLAUDE.md
+.agents/
+.claude/
+.cursorrules
+.windsurfrules

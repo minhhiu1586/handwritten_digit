@@ -13,8 +13,9 @@ pandas==2.2.3
 matplotlib==3.9.2
 seaborn==0.13.2
 
-# Giao diện demo (hỗ trợ tải ảnh và vẽ trực tiếp)
-streamlit==1.39.0
+# Giao diện demo (hỗ trợ tải ảnh, chụp camera và vẽ trực tiếp)
+# Dùng streamlit 1.35.0 để tương thích ổn định với streamlit-drawable-canvas 0.9.3
+streamlit==1.35.0
 streamlit-drawable-canvas==0.9.3
 
 # Kiểm thử tự động

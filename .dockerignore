@@ -8,5 +8,5 @@ __pycache__/
 .ipynb_checkpoints/
 .env
 data/raw/
-reports/figures/*.png
+results/figures/*.png
 *.log
