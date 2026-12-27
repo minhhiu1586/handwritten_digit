@@ -1,42 +1,194 @@
-"""Kiểm thử tự động cho module dữ liệu và CNN cơ bản (SV2 - Minh Hiếu)."""
+import json
+from pathlib import Path
 
+import cv2
+import numpy as np
 import pytest
 
-from src.config import SEED, TEST_SIZE, TRAIN_SIZE, VALIDATION_SIZE
-from src.data.dataset import load_dataset
+from src.config import IMAGE_SIZE, NUM_CLASSES, SEED, SPLITS_DIR, TEST_SIZE, TRAIN_SIZE, VALIDATION_SIZE
+from src.data.dataset import (
+    create_or_load_splits,
+    export_sample_images,
+    get_class_distribution,
+    load_dataset,
+    load_external_dataset,
+    load_raw_mnist,
+)
 from src.models.baseline_model import build_baseline_model
 
 
 def test_split_config_constants() -> None:
-    """Kiểm tra hằng số chia tập MNIST đúng 54.000 / 6.000 / 10.000 và seed 42."""
     assert SEED == 42
     assert TRAIN_SIZE == 54000
     assert VALIDATION_SIZE == 6000
     assert TEST_SIZE == 10000
 
 
-@pytest.mark.skip(reason="Bỏ skip sau khi SV2 triển khai load_dataset()")
+@pytest.fixture
+def split_labels(tmp_path: Path) -> np.ndarray:
+    labels = np.repeat(np.arange(NUM_CLASSES), 10)
+    create_or_load_splits(labels, val_size=20, splits_dir=tmp_path)
+    return labels
+
+
+def _split_files(directory: Path) -> dict[str, bytes]:
+    return {path.name: path.read_bytes() for path in directory.iterdir()}
+
+
+def test_split_reloads_and_rebuilds_identically(tmp_path: Path, split_labels: np.ndarray) -> None:
+    saved = _split_files(tmp_path)
+    train, val = create_or_load_splits(split_labels, val_size=20, splits_dir=tmp_path)
+    np.testing.assert_array_equal(np.sort(np.concatenate([train, val])), np.arange(100))
+    np.testing.assert_array_equal(np.bincount(split_labels[val]), np.full(NUM_CLASSES, 2))
+    assert _split_files(tmp_path) == saved
+    (tmp_path / "train_indices.npy").write_bytes(b"broken")
+    create_or_load_splits(split_labels, val_size=20, splits_dir=tmp_path, force=True)
+    assert _split_files(tmp_path) == saved
+
+
+@pytest.mark.parametrize("seed,val_size", [(SEED + 1, 20), (SEED, 10)])
+def test_split_rejects_changed_settings(
+    tmp_path: Path, split_labels: np.ndarray, seed: int, val_size: int
+) -> None:
+    saved = _split_files(tmp_path)
+    with pytest.raises(ValueError):
+        create_or_load_splits(split_labels, seed=seed, val_size=val_size, splits_dir=tmp_path)
+    assert _split_files(tmp_path) == saved
+
+
+@pytest.mark.parametrize("filename", ["train_indices.npy", "val_indices.npy", "split_summary.json"])
+def test_split_rejects_incomplete_set(
+    tmp_path: Path, split_labels: np.ndarray, filename: str
+) -> None:
+    (tmp_path / filename).unlink()
+    saved = _split_files(tmp_path)
+    with pytest.raises(ValueError, match="thiếu"):
+        create_or_load_splits(split_labels, val_size=20, splits_dir=tmp_path)
+    assert _split_files(tmp_path) == saved
+
+
+@pytest.mark.parametrize(
+    "defect",
+    ["duplicate", "overlap", "negative", "overflow", "float", "matrix", "short", "reordered"],
+)
+def test_split_rejects_invalid_indices(
+    tmp_path: Path, split_labels: np.ndarray, defect: str
+) -> None:
+    path = tmp_path / "train_indices.npy"
+    train = np.load(path)
+    invalid = {
+        "duplicate": np.r_[train[1], train[1:]],
+        "overlap": np.r_[np.load(tmp_path / "val_indices.npy")[0], train[1:]],
+        "negative": np.r_[-1, train[1:]],
+        "overflow": np.r_[len(split_labels), train[1:]],
+        "float": train.astype(float),
+        "matrix": train.reshape(-1, 1),
+        "short": train[:-1],
+        "reordered": train[::-1],
+    }
+    np.save(path, invalid[defect])
+    saved = _split_files(tmp_path)
+    with pytest.raises(ValueError):
+        create_or_load_splits(split_labels, val_size=20, splits_dir=tmp_path)
+    assert _split_files(tmp_path) == saved
+
+
+@pytest.mark.parametrize("filename", ["val_indices.npy", "split_summary.json"])
+def test_split_rejects_unreadable_file(
+    tmp_path: Path, split_labels: np.ndarray, filename: str
+) -> None:
+    (tmp_path / filename).write_bytes(b"broken")
+    saved = _split_files(tmp_path)
+    with pytest.raises(ValueError, match="đọc"):
+        create_or_load_splits(split_labels, val_size=20, splits_dir=tmp_path)
+    assert _split_files(tmp_path) == saved
+
+
+@pytest.mark.parametrize("field", ["sha256", "train_size", "test_size", "val_class_counts"])
+def test_split_rejects_wrong_summary(
+    tmp_path: Path, split_labels: np.ndarray, field: str
+) -> None:
+    path = tmp_path / "split_summary.json"
+    summary = json.loads(path.read_text(encoding="utf-8"))
+    summary[field] = None
+    path.write_text(json.dumps(summary), encoding="utf-8")
+    saved = _split_files(tmp_path)
+    with pytest.raises(ValueError):
+        create_or_load_splits(split_labels, val_size=20, splits_dir=tmp_path)
+    assert _split_files(tmp_path) == saved
+
+
+def test_mnist_split_matches_saved_indices(tmp_path: Path) -> None:
+    _, labels, _, _ = load_raw_mnist()
+    train, val = create_or_load_splits(labels, splits_dir=tmp_path)
+    np.testing.assert_array_equal(train, np.load(SPLITS_DIR / "train_indices.npy"))
+    np.testing.assert_array_equal(val, np.load(SPLITS_DIR / "val_indices.npy"))
+
+
 def test_load_dataset_splits_and_disjoint_ids() -> None:
-    """Các tập train/val/test đúng số lượng và không trùng mã mẫu."""
     data = load_dataset(seed=SEED)
     assert set(data.keys()) == {"train", "val", "test"}
-    train_x, _, train_ids = data["train"]
-    val_x, _, val_ids = data["val"]
-    test_x, _, test_ids = data["test"]
 
-    assert len(train_x) == TRAIN_SIZE
-    assert len(val_x) == VALIDATION_SIZE
-    assert len(test_x) == TEST_SIZE
+    train_x, train_y, train_ids = data["train"]
+    val_x, val_y, val_ids = data["val"]
+    test_x, test_y, test_ids = data["test"]
+
+    assert train_x.shape == (TRAIN_SIZE, IMAGE_SIZE, IMAGE_SIZE)
+    assert val_x.shape == (VALIDATION_SIZE, IMAGE_SIZE, IMAGE_SIZE)
+    assert test_x.shape == (TEST_SIZE, IMAGE_SIZE, IMAGE_SIZE)
+
+    assert train_x.dtype == np.uint8
+    assert val_x.dtype == np.uint8
+    assert test_x.dtype == np.uint8
+
+    assert set(np.unique(train_y).tolist()) == set(range(NUM_CLASSES))
+    assert set(np.unique(val_y).tolist()) == set(range(NUM_CLASSES))
+    assert set(np.unique(test_y).tolist()) == set(range(NUM_CLASSES))
+
+    assert len(set(train_ids)) == TRAIN_SIZE
+    assert len(set(val_ids)) == VALIDATION_SIZE
+    assert len(set(test_ids)) == TEST_SIZE
     assert set(train_ids).isdisjoint(val_ids)
     assert set(train_ids).isdisjoint(test_ids)
     assert set(val_ids).isdisjoint(test_ids)
 
 
-@pytest.mark.skip(reason="Bỏ skip sau khi SV2 triển khai build_baseline_model()")
-def test_baseline_model_output_shape() -> None:
-    """Mô hình CNN cơ bản trả về phân phối xác suất shape (N, 10)."""
-    import numpy as np
+def test_class_distribution_and_sample_export(tmp_path: Path) -> None:
+    data = load_dataset(seed=SEED)
+    dist = get_class_distribution(data)
+    assert sum(dist["train"].values()) == TRAIN_SIZE
+    assert sum(dist["val"].values()) == VALIDATION_SIZE
+    assert sum(dist["test"].values()) == TEST_SIZE
 
+    records = export_sample_images(data, output_dir=tmp_path)
+    assert len(records) == NUM_CLASSES
+    assert [r["label"] for r in records] == list(range(NUM_CLASSES))
+    assert (tmp_path / "samples_manifest.csv").exists()
+    for record in records:
+        assert (tmp_path / record["filename"]).exists()
+
+
+def test_load_external_dataset_reads_manifest(tmp_path: Path) -> None:
+    writer_dir = tmp_path / "NguyenMinhHieu"
+    writer_dir.mkdir()
+    cv2.imwrite(str(writer_dir / "7_001.png"), np.full((32, 32), 255, dtype=np.uint8))
+
+    manifest = tmp_path / "manifest.csv"
+    manifest.write_text(
+        "sample_id,writer_id,label,relative_path,split\n"
+        "hieu_7_001,NguyenMinhHieu,7,NguyenMinhHieu/7_001.png,eval\n",
+        encoding="utf-8",
+    )
+
+    imgs, labels, ids = load_external_dataset(manifest_path=manifest, base_dir=tmp_path)
+    assert len(imgs) == 1
+    assert imgs[0].shape == (32, 32)
+    assert labels.tolist() == [7]
+    assert ids == ["hieu_7_001"]
+
+
+@pytest.mark.skip(reason="Mở sau khi hoàn thành build_baseline_model")
+def test_baseline_model_output_shape() -> None:
     model = build_baseline_model()
     preds = model.predict(np.zeros((2, 28, 28, 1), dtype=np.float32), verbose=0)
     assert preds.shape == (2, 10)

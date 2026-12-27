@@ -24,12 +24,14 @@ Ba thành viên thống nhất các thông số và giao diện hàm dưới đ�
 ## 2. Hợp đồng giao diện hàm giữa các module
 
 ### `src/data/dataset.py` (Minh Hiếu, SV2)
-- `load_dataset(seed=42)` trả về từ điển với 3 khóa `"train"`, `"val"`, `"test"`.
+- `load_dataset(seed=42, raw_dir=RAW_DATA_DIR, splits_dir=SPLITS_DIR)` trả về từ điển với 3 khóa `"train"`, `"val"`, `"test"`.
 - Mỗi giá trị là tuple `(images, labels, sample_ids)`:
   - `images`: `np.ndarray` kiểu `uint8`, shape `(N, 28, 28)`.
   - `labels`: `np.ndarray` kiểu số nguyên, giá trị từ 0 đến 9.
-  - `sample_ids`: danh sách chuỗi mã ảnh duy nhất chứa nguồn và chỉ số gốc (ví dụ `mnist_train_000123`).
-- Chỉ số chia tập được lưu cố định vào `data/splits/` để cả nhóm tái lập giống nhau.
+  - `sample_ids` gồm nguồn và chỉ số gốc có 5 chữ số. Ví dụ `mnist_train_00123` thuộc nguồn huấn luyện gốc, còn `mnist_test_00123` thuộc tập kiểm tra chính thức.
+- `create_or_load_splits(labels, seed=SEED, val_size=VALIDATION_SIZE, splits_dir=SPLITS_DIR, force=False)` trả về hai mảng chỉ số train và validation. Xem [nguồn dữ liệu và cách kiểm tra](../data/README.md).
+- Khi cả ba tệp chia tập đều chưa có, hàm tạo bộ chia mới. Nếu chỉ thiếu một phần, sai cấu hình, sai thống kê, sai mã SHA-256 hoặc chỉ số không bao phủ đúng một lần từng ảnh gốc, hàm báo `ValueError` và giữ nguyên tệp. Chỉ dùng `force=True` khi chủ động tạo lại bộ chia.
+- `load_external_dataset(manifest_path=EXTERNAL_MANIFEST_PATH, base_dir=EXTERNAL_DATA_DIR, split_filter=None)` trả về danh sách ảnh gốc, mảng nhãn và danh sách mã ảnh. Số mẫu phụ thuộc vào manifest của nhóm.
 
 ### `src/data/preprocessing.py` và `src/data/augmentation.py` (Kim Cương, SV1)
 - `preprocess_mnist(images)` nhận `uint8 (N, 28, 28)`, trả `float32 (N, 28, 28, 1)` trong `[0, 1]`. Chỉ hàm của Kim Cương thực hiện chia 255 để tránh chuẩn hóa hai lần.

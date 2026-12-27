@@ -4,7 +4,7 @@ Cập nhật sau mỗi phiên làm việc hoặc sau khi merge Pull Request.
 
 ## Trạng thái hiện tại
 
-- `M2.1` (Chuẩn bị và chia tập dữ liệu): Chưa bắt đầu
+- `M2.1` (Chuẩn bị và chia tập dữ liệu) đã kiểm tra trên máy Hiếu, chờ Cương và Hiền nghiệm thu.
 - `M1.3` (Xây dựng và huấn luyện CNN cơ bản): Chưa bắt đầu
 - `M2.3` (Phân tích lỗi và Confusion Matrix): Chưa bắt đầu
 - `M3.3` (Trực quan hóa và chuẩn hóa hình ảnh): Chưa bắt đầu
@@ -15,3 +15,5 @@ Cập nhật sau mỗi phiên làm việc hoặc sau khi merge Pull Request.
 | Ngày | Nhánh / Commit | Công việc đã hoàn thành | Tệp / Minh chứng | Ghi chú / Việc tiếp theo |
 | --- | --- | --- | --- | --- |
 | 2026-12-26 | `develop` | Khởi tạo bộ khung dự án theo cấu trúc module, Docker và nội quy Git | `README.md`, `src/`, `Dockerfile`, `CONTRIBUTING.md` | Triển khai `src/data/dataset.py` và bàn giao `data/splits/` vào T1 N2 |
+| 2026-12-26 | `feature/hieu-dataset` | Cài đặt `src/data/dataset.py`, sinh bộ chia phân tầng cố định `54k/6k/10k` (`SEED=42`), xuất 10 ảnh mẫu `0..9` và chạy `pytest -v` trong Docker (5 passed, 0 failed) | `src/data/dataset.py`, `data/splits/split_summary.json`, `data/splits/samples/samples_manifest.csv`, `tests/test_dataset_baseline.py` | Mở PR vào `develop` để Kim Cương và Thanh Hiền kiểm tra khớp 10 ảnh mẫu; bước tiếp theo dựng CNN cơ bản `M1.3` |
+| 2026-12-27 | `feature/hieu-dataset` | Bước 1.1 kiểm tra bộ chia trước khi đọc. Dừng khi sai cấu hình, chỉ số hoặc thông tin lưu kèm. Đã tạo lại từ MNIST trong thư mục tạm và khớp toàn bộ chỉ số. | `tests/test_dataset_baseline.py`, `data/README.md`. Docker có 26 ca đạt, 7 bỏ qua, 0 lỗi. | Giữ MNIST qua Keras. Bước 1.2 sẽ kiểm tra danh sách ảnh ngoài theo số mẫu thực tế. |

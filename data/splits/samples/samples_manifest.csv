@@ -1,0 +1,11 @@
+sample_id,label,split,filename
+mnist_train_00001,0,train,digit_0_mnist_train_00001.png
+mnist_train_00003,1,train,digit_1_mnist_train_00003.png
+mnist_train_00005,2,train,digit_2_mnist_train_00005.png
+mnist_train_00007,3,train,digit_3_mnist_train_00007.png
+mnist_train_00002,4,train,digit_4_mnist_train_00002.png
+mnist_train_00000,5,train,digit_5_mnist_train_00000.png
+mnist_train_00013,6,train,digit_6_mnist_train_00013.png
+mnist_train_00015,7,train,digit_7_mnist_train_00015.png
+mnist_train_00017,8,train,digit_8_mnist_train_00017.png
+mnist_train_00004,9,train,digit_9_mnist_train_00004.png

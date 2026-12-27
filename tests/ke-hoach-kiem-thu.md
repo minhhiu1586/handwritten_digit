@@ -12,7 +12,7 @@
 
 | Mã TC | Nhóm | Mô tả kịch bản | Kết quả mong đợi | Phụ trách | Trạng thái |
 | :---: | --- | --- | --- | :---: | :---: |
-| `TC-01` | Dữ liệu | Gọi `load_dataset(seed=42)` trên 3 máy khác nhau | Đúng `54.000 / 6.000 / 10.000` mẫu, không trùng `sample_id` giữa các tập, khớp 10 ảnh mẫu | SV2 | Chưa chạy |
+| `TC-01` | Dữ liệu | Gọi `load_dataset(seed=42)` trên 3 máy khác nhau | Đúng `54.000 / 6.000 / 10.000` mẫu, không trùng `sample_id` giữa các tập, khớp 10 ảnh mẫu | SV2 | Đạt (máy SV2) |
 | `TC-02` | Tiền xử lý | Chạy `preprocess_mnist()` trên ảnh `uint8 (N, 28, 28)` | Trả `float32 (N, 28, 28, 1)` thuộc `[0.0, 1.0]`, không bị chia 255 hai lần | SV1 | Chưa chạy |
 | `TC-03` | Tiền xử lý | Đưa ảnh viết tay nền trắng nét tối chụp từ giấy vào `preprocess_external_image()` | Đảo màu thành nền tối nét sáng, cắt sát chữ, giữ tỷ lệ, căn giữa `28 x 28`, hiển thị đủ ảnh trung gian | SV1 | Chưa chạy |
 | `TC-04` | Tiền xử lý | Đưa ảnh trắng hoàn toàn hoặc không có chữ số vào `preprocess_external_image()` | Phát sinh `ValueError` với thông báo rõ ràng, không dự đoán bừa | SV1 | Chưa chạy |
