@@ -1,13 +1,13 @@
 # Kiểm thử tự động và nghiệm thu
 
-Xem kế hoạch và danh sách 11 ca kiểm thử trọng yếu tại [ke-hoach-kiem-thu.md](ke-hoach-kiem-thu.md).
+Xem kế hoạch và danh sách 12 ca kiểm thử trọng yếu tại [ke-hoach-kiem-thu.md](ke-hoach-kiem-thu.md).
 
 ## Cách chạy kiểm thử tự động
 
 Chạy từ thư mục gốc dự án. Nếu chưa có CSV, xem [hướng dẫn chuẩn bị MNIST](../data/README.md).
 
 ```powershell
-pytest -v
+python -m pytest -v
 ```
 
 Hoặc chạy trong Docker:
@@ -22,6 +22,7 @@ docker compose run --rm app pytest -v
 | --- | --- | --- |
 | `tests/test_external.py` | Nguyễn Minh Hiếu (SV2) | Kiểm tra người viết, nhãn, đường dẫn, lọc tập, ảnh trùng và bảng thống kê trên ảnh thử. Xem [hướng dẫn kiểm kê ảnh thật](../data/README.md#kiểm-tra-trước-khi-bàn-giao). |
 | `tests/test_mnist_csv.py` | Nguyễn Minh Hiếu (SV2) | Cột dữ liệu, thứ tự điểm ảnh, miền giá trị, nguồn Kaggle và bản lưu nhanh. |
+| `tests/test_image_input.py` | Nguyễn Minh Hiếu (SV2) | Đối chiếu RGB, BGR, RGBA, BGRA, ảnh xám, độ trong suốt, hướng EXIF và 10 ảnh mẫu. |
 | `tests/test_preprocessing.py` | Trần Đặng Thị Kim Cương (SV1) | Shape đầu ra `(N, 28, 28, 1)`, kiểu `float32`, miền `[0, 1]`, không chia 255 hai lần, từ chối ảnh trống, kiểm tra `augment_image` và `evaluate_model`. |
 | `tests/test_dataset_baseline.py` | Nguyễn Minh Hiếu (SV2) | Số lượng tập `54.000 / 6.000 / 10.000`, không trùng lặp giữa các tập, mã `sample_id` nhất quán, output `(N, 10)` và tổng xác suất xấp xỉ 1 của `baseline.keras`. |
 | `tests/test_improved_predict.py` | Lê Nguyễn Thanh Hiền (SV3) | Kiến trúc `V1/V2/V3`, output `(N, 10)`, hàm `predict_digit` khớp nhãn với `evaluate_model`, xử lý ảnh trống, bộ ảnh biến đổi cố định trong `robustness.py`. |

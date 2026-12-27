@@ -93,7 +93,7 @@ handwritten_digit/
 ├── src/                              # Mã nguồn chính chia theo module chức năng
 │   ├── __init__.py
 │   ├── config.py                     # Tham số cấu hình & đường dẫn dùng chung
-│   ├── data/                         # dataset.py, mnist_csv.py, external.py [SV2], preprocessing.py, augmentation.py [SV1]
+│   ├── data/                         # dataset.py, mnist_csv.py, external.py, image_input.py [SV2], preprocessing.py, augmentation.py [SV1]
 │   ├── models/                       # baseline_model.py [SV2], improved_model.py [SV3]
 │   ├── training/                     # train_baseline.py [SV2], train_improved.py [SV3]
 │   ├── evaluation/                   # evaluate.py [SV1], error_analysis.py & visualize.py [SV2], compare.py & robustness.py [SV3]
@@ -112,11 +112,12 @@ handwritten_digit/
 │
 ├── tests/                            # Kiểm thử tự động (pytest) và kế hoạch kiểm thử
 │   ├── README.md                     # Hướng dẫn chạy pytest & bảng nghiệm thu 15 tiêu chí
-│   ├── ke-hoach-kiem-thu.md          # Các ca kiểm thử TC-01 đến TC-11
+│   ├── ke-hoach-kiem-thu.md          # Các ca kiểm thử TC-01 đến TC-12
 │   ├── test_preprocessing.py         # [SV1]
 │   ├── test_dataset_baseline.py      # [SV2]
 │   ├── test_mnist_csv.py             # [SV2]
 │   ├── test_external.py              # [SV2]
+│   ├── test_image_input.py           # [SV2]
 │   └── test_improved_predict.py      # [SV3]
 │
 └── results/                          # Kết quả thực nghiệm, biểu đồ và minh chứng demo
@@ -182,7 +183,7 @@ python -m src.training.train_improved
 | Quản lý và phân công | [phan-cong.md](docs/phan-cong.md), [ban-giao.md](docs/ban-giao.md), [tien-do.csv](docs/tien-do.csv) | Phân công 15 tiêu chí (330 điểm), mốc bàn giao 4 tuần và trạng thái thực hiện |
 | Kỹ thuật và nội quy | [quy-uoc-ky-thuat.md](docs/quy-uoc-ky-thuat.md), [CONTRIBUTING.md](CONTRIBUTING.md) | Hợp đồng dữ liệu/hàm, quy tắc Git và chuẩn commit tiếng Việt có dấu |
 | Sơ đồ thiết kế | [docs/diagrams/README.md](docs/diagrams/README.md) | Quản lý sơ đồ `.drawio` và ảnh xuất độ phân giải cao cho báo cáo |
-| Kiểm thử | [tests/ke-hoach-kiem-thu.md](tests/ke-hoach-kiem-thu.md), [tests/README.md](tests/README.md) | 11 ca kiểm thử trọng yếu và bảng tiêu chí nghiệm thu của 3 thành viên |
+| Kiểm thử | [tests/ke-hoach-kiem-thu.md](tests/ke-hoach-kiem-thu.md), [tests/README.md](tests/README.md) | 12 ca kiểm thử trọng yếu và bảng tiêu chí nghiệm thu của 3 thành viên |
 | Đối chiếu và tham khảo | [docs/doi-chieu-yeu-cau.md](docs/doi-chieu-yeu-cau.md), [docs/tai-lieu-tham-khao.md](docs/tai-lieu-tham-khao.md) | Đối chiếu 15 tiêu chí chấm điểm, 5 yêu cầu bắt buộc và tài liệu tham khảo chuẩn IEEE |
 
 ### Trạng thái triển khai theo giai đoạn

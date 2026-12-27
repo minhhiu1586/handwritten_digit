@@ -40,6 +40,27 @@ Ba thành viên thống nhất các thông số và giao diện hàm dưới đ�
 - Cương và Hiền cần đồng bộ `EXTERNAL_WRITERS` và `EXTERNAL_SPLITS` trong `src/config.py`. Dùng `split_filter="dev"` khi thử nghiệm, `"eval"` sau khi chốt phương án. Giá trị `None` đọc cả hai tập để kiểm kê. Không ấn định số ảnh. Danh sách chỉ có tiêu đề trả về ba kết quả rỗng.
 - `src/data/external.py` kiểm tra toàn bộ danh sách dù có lọc. Mã ảnh và đường dẫn phải duy nhất, không phân biệt hoa thường. Tiền tố `mnist_` dành cho MNIST. Ảnh giống hệt về kích thước và điểm ảnh sau khi đọc bị từ chối kể cả khi đổi tên. Ảnh một màu bị từ chối sớm. Phát hiện ảnh giấy có nhiễu nhưng không có chữ thuộc phần tiền xử lý. Xem [quy trình thu thập và kiểm tra](../data/README.md#ảnh-viết-tay-của-nhóm).
 
+### Định dạng ảnh ngoài trước tiền xử lý (Minh Hiếu, SV2)
+
+Hai hàm trong `src/data/image_input.py` trả về mảng NumPy `uint8` có giá trị 0 đến 255. Ảnh xám có dạng `(H, W)`, ảnh màu có dạng RGB `(H, W, 3)`. Cả hai giữ kích thước gốc theo hướng hiển thị. MNIST vẫn đi qua nhánh riêng `preprocess_mnist`.
+
+| Nguồn | Cách đọc trong tầng dữ liệu hoặc `predict.py` |
+| --- | --- |
+| Ảnh trong danh sách của nhóm | `load_external_dataset()` đã gọi `read_image(path)` cho mỗi tệp |
+| Tệp PNG/JPEG, ảnh tải lên hoặc chụp bằng Streamlit | `read_image(source)` nhận `Path`, luồng tệp nhị phân hoặc `bytes`. Hàm áp dụng hướng EXIF của ảnh |
+| Mảng màu từ OpenCV | `image_from_array(image, color_order="BGR")`. Nếu có alpha, chọn `"BGRA"` |
+| Mảng từ canvas | `image_from_array(canvas_result.image_data, color_order="RGBA")` |
+| Mảng RGB hoặc xám | Khai báo `color_order="RGB"` hoặc `"GRAY"`. Ảnh xám có thể có một kênh cuối |
+
+Ví dụ, điểm đỏ là `[255, 0, 0]` trong RGB và `[0, 0, 255]` trong BGR. Hai mảng đều có ba kênh nên người gọi phải khai báo đúng thứ tự. Mảng đầu vào cần ở đúng hướng. Với ảnh có thông tin xoay, ưu tiên đưa tệp gốc cho `read_image`.
+
+Ảnh có kênh alpha được ghép lên nền trắng trước khi kiểm tra ảnh trống. Khi dùng canvas, chọn nét tối trên nền trắng hoặc trong suốt. Ảnh một màu, ảnh rỗng hoặc mảng sai kiểu sẽ bị từ chối. Không chia 255 tại bước này.
+
+- **Kim Cương** dùng `cv2.COLOR_RGB2GRAY` cho ảnh màu, giữ ảnh xám hai chiều và thực hiện chuẩn hóa một lần trong `preprocessing.py`.
+- **Thanh Hiền** chuyển dữ liệu từ giao diện cho `predict.py`. Sau khi đọc ảnh theo bảng trên, gọi cùng `preprocess_external_image` với chương trình đánh giá. Giao diện chỉ nhận đầu vào và hiển thị kết quả.
+
+Kiểm tra từ thư mục gốc bằng `docker compose run --rm app pytest -v tests/test_image_input.py`. Kiểm tra nhãn dự đoán giữa demo và chương trình đánh giá thực hiện sau khi ghép mô hình.
+
 ### `src/data/preprocessing.py` và `src/data/augmentation.py` (Kim Cương, SV1)
 - `preprocess_mnist(images)` nhận `uint8 (N, 28, 28)`, trả `float32 (N, 28, 28, 1)` trong `[0, 1]`. Chỉ hàm của Kim Cương thực hiện chia 255 để tránh chuẩn hóa hai lần.
 - `preprocess_external_image(image, return_steps=False)` nhận ảnh xám hoặc RGB `uint8` chứa một chữ số, trả `float32 (1, 28, 28, 1)` nền tối, nét sáng, giá trị trong `[0, 1]`. Nếu ảnh trống hoặc không phát hiện được chữ số thì báo `ValueError` rõ ràng.

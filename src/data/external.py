@@ -7,7 +7,6 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageOps
 
 from src.config import (
     EXTERNAL_DATA_DIR,
@@ -16,6 +15,7 @@ from src.config import (
     EXTERNAL_WRITERS,
     NUM_CLASSES,
 )
+from src.data.image_input import read_image
 
 MANIFEST_COLUMNS = ("sample_id", "writer_id", "label", "relative_path", "split")
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg"}
@@ -67,26 +67,6 @@ def _parse_sample(row: list[str], root: Path) -> ExternalSample:
     return ExternalSample(sample_id, writer, int(label), path, split)
 
 
-def _read_image(path: Path) -> np.ndarray:
-    if not path.is_file():
-        raise FileNotFoundError(f"Không tìm thấy ảnh {path.name}")
-    try:
-        with Image.open(path, formats=("PNG", "JPEG")) as source:
-            image = ImageOps.exif_transpose(source)
-            if image.has_transparency_data:
-                rgba = image.convert("RGBA")
-                image = Image.new("RGB", rgba.size, "white")
-                image.paste(rgba, mask=rgba.getchannel("A"))
-            elif image.mode != "L":
-                image = image.convert("RGB")
-            pixels = np.asarray(image)
-    except (OSError, Image.DecompressionBombError) as error:
-        raise ValueError(f"Không đọc được ảnh {path.name}") from error
-    if np.all(pixels == pixels[0, 0]):
-        raise ValueError(f"Ảnh {path.name} không có nét chữ")
-    return pixels
-
-
 def _fingerprint(pixels: np.ndarray) -> bytes:
     rgb = np.repeat(pixels[:, :, None], 3, axis=2) if pixels.ndim == 2 else pixels
     digest = hashlib.sha256(str(rgb.shape).encode())
@@ -118,7 +98,7 @@ def iter_external_samples(
                     raise ValueError("Mã ảnh đã được sử dụng")
                 if path in paths:
                     raise ValueError("Đường dẫn ảnh đã được sử dụng")
-                pixels = _read_image(sample.path)
+                pixels = read_image(sample.path)
                 fingerprint = _fingerprint(pixels)
                 if fingerprint in fingerprints:
                     raise ValueError(f"Ảnh trùng với dòng {fingerprints[fingerprint]}")
