@@ -68,6 +68,34 @@ def test_old_cache_is_replaced_from_csv(csv_source: Path) -> None:
 
 
 @pytest.mark.parametrize(
+    "field,invalid",
+    [
+        ("x_train", np.zeros((2, 2, 2), dtype=np.float32)),
+        ("y_train", np.zeros(2, dtype=np.float32)),
+        ("x_test", np.zeros((1, 2, 2), dtype=np.float32)),
+        ("y_test", np.zeros(1, dtype=np.float32)),
+        ("x_train", np.zeros((2, 2, 1), dtype=np.uint8)),
+        ("y_test", np.zeros((1, 1), dtype=np.int64)),
+        ("y_train", np.array([-1, 2], dtype=np.int64)),
+        ("y_test", np.array([10], dtype=np.int64)),
+    ],
+)
+def test_invalid_cache_is_rebuilt(csv_source: Path, field: str, invalid: np.ndarray) -> None:
+    cache = csv_source.parent / "cache.npz"
+    expected = mnist_csv.read_kaggle_mnist(csv_source, cache)
+    with np.load(cache) as saved:
+        contents = dict(saved)
+    contents[field] = invalid
+    np.savez(cache, **contents)
+    actual = mnist_csv.read_kaggle_mnist(csv_source, cache)
+    for original, restored in zip(expected, actual, strict=True):
+        np.testing.assert_array_equal(restored, original, strict=True)
+    with np.load(cache) as restored_cache:
+        for key, original in zip(("x_train", "y_train", "x_test", "y_test"), expected, strict=True):
+            np.testing.assert_array_equal(restored_cache[key], original, strict=True)
+
+
+@pytest.mark.parametrize(
     "row",
     [
         [10, 0, 0, 0, 0],
@@ -76,6 +104,7 @@ def test_old_cache_is_replaced_from_csv(csv_source: Path) -> None:
         [1, -1, 0, 0, 0],
         [1, 0.5, 0, 0, 0],
         [1, 0, 0, 0],
+        [1, 2, 0, 0, 0, 0],
     ],
 )
 def test_csv_rejects_invalid_values_before_cast(csv_source: Path, row: list[float]) -> None:

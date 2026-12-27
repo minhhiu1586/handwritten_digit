@@ -94,7 +94,8 @@ docker compose up --build
 | --- | --- | --- |
 | `src/config.py` | Cả nhóm thống nhất | Thay đổi phải báo cả nhóm trước |
 | `src/data/preprocessing.py`, `src/data/augmentation.py`, `src/evaluation/evaluate.py` | Kim Cương (SV1) | Bàn giao giao diện hàm sớm cho Hiếu và Hiền |
-| `src/data/dataset.py`, `src/models/baseline_model.py`, `src/training/train_baseline.py`, `src/evaluation/error_analysis.py`, `src/evaluation/visualize.py` | Minh Hiếu (SV2) | Triển khai `dataset.py` đầu tiên (T1 N2) |
+| `src/data/dataset.py`, `src/data/mnist_csv.py`, `src/data/splits.py`, `src/data/external.py`, `src/data/image_input.py` | Minh Hiếu (SV2) | Bàn giao bộ chia MNIST và 10 ảnh mẫu trước (T1 N2) |
+| `src/models/baseline_model.py`, `src/training/train_baseline.py`, `src/evaluation/error_analysis.py`, `src/evaluation/visualize.py` | Minh Hiếu (SV2) | Huấn luyện CNN cơ bản, phân tích lỗi và vẽ biểu đồ |
 | `src/models/improved_model.py`, `src/training/train_improved.py`, `src/evaluation/compare.py`, `src/evaluation/robustness.py`, `src/app/` | Thanh Hiền (SV3) | Dùng chung `data/splits/` và `preprocessing.py` |
 | `tests/test_preprocessing.py` | Kim Cương (SV1) | Chạy bằng `pytest -v` |
 | `tests/test_dataset_baseline.py`, `tests/test_mnist_csv.py`, `tests/test_external.py`, `tests/test_image_input.py` | Minh Hiếu (SV2) | Kiểm tra dữ liệu, đầu vào và mô hình cơ bản |

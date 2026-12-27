@@ -93,7 +93,7 @@ handwritten_digit/
 ├── src/                              # Mã nguồn chính chia theo module chức năng
 │   ├── __init__.py
 │   ├── config.py                     # Tham số cấu hình & đường dẫn dùng chung
-│   ├── data/                         # dataset.py, mnist_csv.py, external.py, image_input.py [SV2], preprocessing.py, augmentation.py [SV1]
+│   ├── data/                         # dataset.py, mnist_csv.py, splits.py, external.py, image_input.py [SV2], preprocessing.py, augmentation.py [SV1]
 │   ├── models/                       # baseline_model.py [SV2], improved_model.py [SV3]
 │   ├── training/                     # train_baseline.py [SV2], train_improved.py [SV3]
 │   ├── evaluation/                   # evaluate.py [SV1], error_analysis.py & visualize.py [SV2], compare.py & robustness.py [SV3]

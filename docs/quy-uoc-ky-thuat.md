@@ -31,12 +31,15 @@ Các giá trị trong `src/config.py` giữ nguyên. Cương và Hiền dùng ch
 ### `src/data/dataset.py` (Minh Hiếu, SV2)
 - Cương và Hiền cần đồng bộ `src/config.py` cùng mã đọc CSV. Trên máy mới, chạy [bước chuẩn bị MNIST](../data/README.md) trước khi huấn luyện hoặc đánh giá. Cách gọi `load_dataset()` giữ nguyên.
 - `load_raw_mnist(raw_dir=RAW_DATA_DIR)` đọc `mnist/mnist_train.csv` và `mnist/mnist_test.csv` bên trong `raw_dir`. Chỉ thư mục mặc định hỗ trợ tự tải và dùng bộ nhớ đệm. `MNIST_DOWNLOAD_URL`, `MNIST_CSV_SHA256` và `MNIST_CACHE_PATH` đặt tại `src/config.py`.
+- `mnist_csv.py` kiểm tra SHA-256 của hai CSV trước khi đọc tệp đệm. Nếu mã nguồn dữ liệu không khớp, kích thước mảng sai, ảnh khác kiểu `uint8`, nhãn khác kiểu `int64` hoặc ngoài khoảng 0 đến 9, hàm tạo lại tệp đệm từ CSV đã xác minh. Nếu chính CSV sai mã SHA-256, hàm báo lỗi.
 - `load_dataset(seed=42, raw_dir=RAW_DATA_DIR, splits_dir=SPLITS_DIR)` trả về từ điển với 3 khóa `"train"`, `"val"`, `"test"`.
 - Mỗi giá trị là tuple `(images, labels, sample_ids)`:
   - `images`: `np.ndarray` kiểu `uint8`, shape `(N, 28, 28)`.
   - `labels`: `np.ndarray` kiểu số nguyên, giá trị từ 0 đến 9.
   - `sample_ids` gồm nguồn và chỉ số gốc có 5 chữ số. Ví dụ `mnist_train_00123` thuộc nguồn huấn luyện gốc, còn `mnist_test_00123` thuộc tập kiểm tra chính thức.
 - `create_or_load_splits(labels, seed=SEED, val_size=VALIDATION_SIZE, splits_dir=SPLITS_DIR, force=False)` trả về hai mảng chỉ số train và validation. Xem [nguồn dữ liệu và cách kiểm tra](../data/README.md).
+- Hàm chia tập nằm trong `src/data/splits.py`. Cương và Hiền cần đồng bộ tệp này cùng `dataset.py` và `mnist_csv.py`. Cách gọi `from src.data.dataset import create_or_load_splits` vẫn dùng được.
+- `export_sample_images(dataset, output_dir=SPLITS_DIR / "samples", split_name="train")` trả về danh sách `SampleRecord`. Mỗi bản ghi giữ bốn trường `sample_id`, `label`, `split` và `filename` như trong `samples_manifest.csv`.
 - Khi cả ba tệp chia tập đều chưa có, hàm tạo bộ chia mới. Nếu chỉ thiếu một phần, sai cấu hình, sai thống kê, sai mã SHA-256 hoặc chỉ số không bao phủ đúng một lần từng ảnh gốc, hàm báo `ValueError` và giữ nguyên tệp. Chỉ dùng `force=True` khi chủ động tạo lại bộ chia.
 - `load_external_dataset(manifest_path=EXTERNAL_MANIFEST_PATH, base_dir=EXTERNAL_DATA_DIR, split_filter=None)` trả về danh sách ảnh, mảng nhãn `int64` và danh sách mã theo thứ tự CSV. Ảnh xám hoặc RGB `uint8` giữ kích thước gốc sau khi chỉnh hướng chụp. Vùng trong suốt được đặt trên nền trắng. Phần chia 255 vẫn do `preprocessing.py` thực hiện.
 - Cương và Hiền cần đồng bộ `EXTERNAL_WRITERS` và `EXTERNAL_SPLITS` trong `src/config.py`. Dùng `split_filter="dev"` khi thử nghiệm, `"eval"` sau khi chốt phương án. Giá trị `None` đọc cả hai tập để kiểm kê. Không ấn định số ảnh. Danh sách chỉ có tiêu đề trả về ba kết quả rỗng.

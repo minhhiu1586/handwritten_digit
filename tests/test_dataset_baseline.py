@@ -6,7 +6,17 @@ import cv2
 import numpy as np
 import pytest
 
-from src.config import IMAGE_SIZE, NUM_CLASSES, SEED, SPLITS_DIR, TEST_SIZE, TRAIN_SIZE, VALIDATION_SIZE
+from src.config import (
+    IMAGE_SIZE,
+    INPUT_SHAPE,
+    NUM_CLASSES,
+    PIXEL_DTYPE,
+    SEED,
+    SPLITS_DIR,
+    TEST_SIZE,
+    TRAIN_SIZE,
+    VALIDATION_SIZE,
+)
 from src.data.dataset import (
     create_or_load_splits,
     export_sample_images,
@@ -124,6 +134,9 @@ def test_mnist_split_matches_saved_indices(tmp_path: Path) -> None:
     train, val = create_or_load_splits(labels, splits_dir=tmp_path)
     np.testing.assert_array_equal(train, np.load(SPLITS_DIR / "train_indices.npy"))
     np.testing.assert_array_equal(val, np.load(SPLITS_DIR / "val_indices.npy"))
+    generated = (tmp_path / "split_summary.json").read_text(encoding="utf-8")
+    saved = (SPLITS_DIR / "split_summary.json").read_text(encoding="utf-8")
+    assert json.loads(generated) == json.loads(saved)
 
 
 def test_load_dataset_splits_and_disjoint_ids() -> None:
@@ -209,6 +222,6 @@ def test_load_external_dataset_reads_manifest(tmp_path: Path) -> None:
 @pytest.mark.skip(reason="Mở sau khi hoàn thành build_baseline_model")
 def test_baseline_model_output_shape() -> None:
     model = build_baseline_model()
-    preds = model.predict(np.zeros((2, 28, 28, 1), dtype=np.float32), verbose=0)
-    assert preds.shape == (2, 10)
+    preds = model.predict(np.zeros((2, *INPUT_SHAPE), dtype=PIXEL_DTYPE), verbose=0)
+    assert preds.shape == (2, NUM_CLASSES)
     assert np.allclose(preds.sum(axis=1), 1.0, atol=1e-5)
