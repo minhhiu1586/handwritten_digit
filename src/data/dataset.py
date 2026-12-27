@@ -12,6 +12,7 @@ import numpy as np
 from src.config import (
     EXTERNAL_DATA_DIR,
     EXTERNAL_MANIFEST_PATH,
+    EXTERNAL_SPLITS,
     IMAGE_SIZE,
     MNIST_CACHE_PATH,
     NUM_CLASSES,
@@ -22,10 +23,10 @@ from src.config import (
     TRAIN_SIZE,
     VALIDATION_SIZE,
 )
+from src.data.external import iter_external_samples
 from src.data.mnist_csv import read_kaggle_mnist
 
 DatasetSplit = tuple[np.ndarray, np.ndarray, list[str]]
-REQUIRED_MANIFEST_COLUMNS = {"sample_id", "writer_id", "label", "relative_path", "split"}
 
 
 def load_raw_mnist(
@@ -195,7 +196,8 @@ def export_sample_images(
         idx = int(indices[0])
         sample_id = sample_ids[idx]
         filename = f"digit_{digit}_{sample_id}.png"
-        cv2.imwrite(str(output_dir / filename), images[idx])
+        if not cv2.imwrite(str(output_dir / filename), images[idx]):
+            raise OSError(f"Không lưu được ảnh mẫu {filename}")
         records.append(
             {
                 "sample_id": sample_id,
@@ -219,32 +221,18 @@ def load_external_dataset(
     base_dir: Path = EXTERNAL_DATA_DIR,
     split_filter: str | None = None,
 ) -> tuple[list[np.ndarray], np.ndarray, list[str]]:
-    if not manifest_path.exists():
-        raise FileNotFoundError("Không tìm thấy tệp danh sách ảnh ngoài")
+    if split_filter is not None and split_filter not in EXTERNAL_SPLITS:
+        raise ValueError("Chỉ chọn tập dev hoặc eval")
 
     images: list[np.ndarray] = []
     labels: list[int] = []
     sample_ids: list[str] = []
 
-    with manifest_path.open("r", newline="", encoding="utf-8") as handle:
-        reader = csv.DictReader(handle)
-        if reader.fieldnames is None or not REQUIRED_MANIFEST_COLUMNS.issubset(set(reader.fieldnames)):
-            raise ValueError("Tệp danh sách ảnh ngoài thiếu cột bắt buộc")
-        for row in reader:
-            if split_filter is not None and row["split"].strip() != split_filter:
-                continue
-            label = int(row["label"])
-            if not (0 <= label < NUM_CLASSES):
-                raise ValueError(f"Nhãn ảnh {row['sample_id']} không hợp lệ")
-            img_path = base_dir / row["relative_path"].strip()
-            if not img_path.exists():
-                raise FileNotFoundError(f"Không tìm thấy tệp ảnh {row['relative_path']}")
-            img = cv2.imread(str(img_path), cv2.IMREAD_UNCHANGED)
-            if img is None:
-                raise ValueError(f"Không thể đọc tệp ảnh {row['relative_path']}")
-            images.append(img)
-            labels.append(label)
-            sample_ids.append(row["sample_id"].strip())
+    for sample, image in iter_external_samples(manifest_path, base_dir):
+        if split_filter is None or sample.split == split_filter:
+            images.append(image)
+            labels.append(sample.label)
+            sample_ids.append(sample.sample_id)
 
     return images, np.asarray(labels, dtype=np.int64), sample_ids
 

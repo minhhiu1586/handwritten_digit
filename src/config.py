@@ -21,6 +21,8 @@ MNIST_CSV_SHA256 = {
 SPLITS_DIR = DATA_DIR / "splits"
 EXTERNAL_DATA_DIR = DATA_DIR / "external"
 EXTERNAL_MANIFEST_PATH = EXTERNAL_DATA_DIR / "manifest.csv"
+EXTERNAL_WRITERS = ("NguyenMinhHieu", "TranDangThiKimCuong", "LeNguyenThanhHien")
+EXTERNAL_SPLITS = ("dev", "eval")
 
 # Thư mục mô hình
 MODELS_DIR = PROJECT_ROOT / "models"

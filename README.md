@@ -93,7 +93,7 @@ handwritten_digit/
 ├── src/                              # Mã nguồn chính chia theo module chức năng
 │   ├── __init__.py
 │   ├── config.py                     # Tham số cấu hình & đường dẫn dùng chung
-│   ├── data/                         # dataset.py, mnist_csv.py [SV2], preprocessing.py, augmentation.py [SV1]
+│   ├── data/                         # dataset.py, mnist_csv.py, external.py [SV2], preprocessing.py, augmentation.py [SV1]
 │   ├── models/                       # baseline_model.py [SV2], improved_model.py [SV3]
 │   ├── training/                     # train_baseline.py [SV2], train_improved.py [SV3]
 │   ├── evaluation/                   # evaluate.py [SV1], error_analysis.py & visualize.py [SV2], compare.py & robustness.py [SV3]
@@ -103,7 +103,7 @@ handwritten_digit/
 │   ├── raw/mnist/                    # Hai tệp CSV gốc từ Kaggle
 │   ├── processed/                    # Bản lưu nhanh tạo từ CSV
 │   ├── external/                     # Ảnh viết tay thực tế theo tên SV + manifest.csv
-│   ├── splits/                       # Chỉ số chia train/val/test cố định (SEED=42)
+│   ├── splits/                       # Chỉ số train và val, giữ nguyên test chính thức
 │   └── README.md
 │
 ├── models/                           # Trọng số mô hình sau huấn luyện (.keras lưu ngoài Git)
@@ -112,9 +112,11 @@ handwritten_digit/
 │
 ├── tests/                            # Kiểm thử tự động (pytest) và kế hoạch kiểm thử
 │   ├── README.md                     # Hướng dẫn chạy pytest & bảng nghiệm thu 15 tiêu chí
-│   ├── ke-hoach-kiem-thu.md          # Danh sách 10 ca kiểm thử trọng yếu (TC-01..TC-10)
+│   ├── ke-hoach-kiem-thu.md          # Các ca kiểm thử TC-01 đến TC-11
 │   ├── test_preprocessing.py         # [SV1]
 │   ├── test_dataset_baseline.py      # [SV2]
+│   ├── test_mnist_csv.py             # [SV2]
+│   ├── test_external.py              # [SV2]
 │   └── test_improved_predict.py      # [SV3]
 │
 └── results/                          # Kết quả thực nghiệm, biểu đồ và minh chứng demo
@@ -138,7 +140,8 @@ Cần cài sẵn Docker Desktop.
 # 1. Chuẩn bị dữ liệu và kiểm tra 10 ảnh mẫu
 docker compose run --rm --build app python -m src.data.dataset
 
-# 2. Chạy kiểm thử tự động trong container
+# 2. Kiểm kê ảnh viết tay và chạy kiểm thử
+docker compose run --rm app python -m src.data.external
 docker compose run --rm app pytest -v
 
 # 3. Chạy huấn luyện trong container (trọng số và CSV tự lưu ra máy thật qua volume)
@@ -179,7 +182,7 @@ python -m src.training.train_improved
 | Quản lý và phân công | [phan-cong.md](docs/phan-cong.md), [ban-giao.md](docs/ban-giao.md), [tien-do.csv](docs/tien-do.csv) | Phân công 15 tiêu chí (330 điểm), mốc bàn giao 4 tuần và trạng thái thực hiện |
 | Kỹ thuật và nội quy | [quy-uoc-ky-thuat.md](docs/quy-uoc-ky-thuat.md), [CONTRIBUTING.md](CONTRIBUTING.md) | Hợp đồng dữ liệu/hàm, quy tắc Git và chuẩn commit tiếng Việt có dấu |
 | Sơ đồ thiết kế | [docs/diagrams/README.md](docs/diagrams/README.md) | Quản lý sơ đồ `.drawio` và ảnh xuất độ phân giải cao cho báo cáo |
-| Kiểm thử | [tests/ke-hoach-kiem-thu.md](tests/ke-hoach-kiem-thu.md), [tests/README.md](tests/README.md) | 10 ca kiểm thử trọng yếu và bảng tiêu chí nghiệm thu của 3 thành viên |
+| Kiểm thử | [tests/ke-hoach-kiem-thu.md](tests/ke-hoach-kiem-thu.md), [tests/README.md](tests/README.md) | 11 ca kiểm thử trọng yếu và bảng tiêu chí nghiệm thu của 3 thành viên |
 | Đối chiếu và tham khảo | [docs/doi-chieu-yeu-cau.md](docs/doi-chieu-yeu-cau.md), [docs/tai-lieu-tham-khao.md](docs/tai-lieu-tham-khao.md) | Đối chiếu 15 tiêu chí chấm điểm, 5 yêu cầu bắt buộc và tài liệu tham khảo chuẩn IEEE |
 
 ### Trạng thái triển khai theo giai đoạn

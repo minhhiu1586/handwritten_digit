@@ -35,11 +35,36 @@ Ví dụ, `mnist_train_00017` trỏ đến ảnh thứ 18 của tập gốc vì 
 Từ thư mục gốc, chạy lệnh sau để tạo lại bộ chia trong thư mục tạm và đối chiếu với hai tệp của nhóm.
 
 ```powershell
-docker compose run --rm app pytest -v tests/test_dataset_baseline.py -k split
+docker compose run --rm app pytest -v tests/test_dataset_baseline.py -k "split or sample_export"
 ```
 
 Nếu có lỗi, giữ lại tệp hiện tại để kiểm tra và đối chiếu với bản nhóm đã thống nhất. Khi cần tạo lại, dùng thư mục riêng và so sánh kết quả trước khi thay thế bản chung.
 
 ## Ảnh viết tay của nhóm
 
-Lưu mã mẫu cố định trong splits/. Đặt ảnh thật trong external/<tên thư mục người viết>/7_001.png cho chữ số 7 mẫu 001. Mã ảnh gồm tên người viết và tên mẫu để tránh trùng. Đăng ký trong external/manifest.csv. Nếu thu 10 ảnh mỗi số mỗi người, có thể dành trước 3 ảnh mỗi số mỗi người để phát triển và 7 để đánh giá (90 và 210 ảnh). Đây là kiểm tra trên ba người đã biết. Không suy rộng thành kết quả cho người viết mới.
+### Thu thập và chia ảnh
+
+1. Mỗi người viết các số 0 đến 9 trên giấy. Chụp từng số hoặc cắt từng ô từ ảnh trang giấy, giữ đủ nét và một khoảng nền xung quanh. Mỗi ảnh chỉ chứa một chữ số. Lưu bản gốc PNG hoặc JPEG, giữ nguyên độ phân giải.
+2. Đặt ảnh dưới `data/external/` trong thư mục đúng tên người viết. Các thư mục hiện có là `NguyenMinhHieu`, `TranDangThiKimCuong` và `LeNguyenThanhHien`. Đặt tên theo mẫu `7_001.png` cho lần viết số 7 đầu tiên. Dùng số thứ tự mới cho lần viết tiếp theo.
+3. Trước khi thử thuật toán, chọn `dev` cho các mẫu phát triển và `eval` cho đánh giá cuối. Chia theo từng người và từng chữ số. Nếu có 10 mẫu mỗi số, có thể chọn 3 mẫu cho `dev` và 7 cho `eval`. Số lượng thực tế có thể khác. Không dùng ảnh `eval` để tinh chỉnh mô hình.
+4. Mỗi lần viết chỉ lấy một ảnh. Các bản cắt khác nhau, ảnh chụp lại hoặc ảnh nén lại của cùng một lần viết có thể lọt qua kiểm tra tự động. Người thu thập cần rà soát các trường hợp này.
+5. Ghi thiết bị, ánh sáng và cách chụp vào nhật ký cá nhân. Gửi ảnh qua thư mục chia sẻ nội bộ, giữ nguyên cây thư mục. Git chỉ lưu danh sách và tệp giữ chỗ. Trước khi kiểm tra, mỗi người cần có đủ các tệp trong danh sách chung.
+
+### Đăng ký trong [manifest.csv](external/manifest.csv)
+
+Giữ nguyên dòng tiêu đề và lưu CSV theo UTF-8. Mỗi ảnh có một dòng, mã ảnh duy nhất và nhãn đúng với nội dung nhìn thấy. Đường dẫn tính từ `data/external/`, dùng dấu `/`. Các dòng dưới đây chỉ minh họa cách ghi.
+
+```csv
+sample_id,writer_id,label,relative_path,split
+hieu_7_001,NguyenMinhHieu,7,NguyenMinhHieu/7_001.png,dev
+cuong_0_004,TranDangThiKimCuong,0,TranDangThiKimCuong/0_004.jpg,eval
+hien_3_002,LeNguyenThanhHien,3,LeNguyenThanhHien/3_002.png,dev
+```
+
+### Kiểm tra trước khi bàn giao
+
+```powershell
+docker compose run --rm app python -m src.data.external
+```
+
+Lệnh chỉ đọc dữ liệu. Nếu có lỗi, sửa dòng được báo rồi chạy lại. Kiểm tra ảnh chưa đăng ký và bảng số lượng theo người viết, tập và nhãn 0 đến 9. Danh sách trống chỉ cho biết chưa có dữ liệu để nghiệm thu. Khi mỗi người cùng đóng góp cho cả hai tập, kết quả chỉ phản ánh ba người viết đã biết.

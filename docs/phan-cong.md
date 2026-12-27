@@ -250,9 +250,9 @@ Chi tiết các mốc bàn giao và cách kiểm tra từng mốc xem tại [doc
 ## V. Việc nhóm cần thực hiện ngay trong buổi đầu tiên
 
 ### Minh Hiếu (SV2)
-- [ ] Tạo repository GitHub chung và đẩy bộ khung thư mục lên nhánh `main` và `develop`.
-- [ ] Cài đặt môi trường Python hoặc Docker, kiểm tra chạy `pytest -v`.
-- [ ] Triển khai `src/data/dataset.py` và lưu chỉ số chia tập vào `data/splits/`.
+- [x] Tạo repository GitHub chung và đẩy bộ khung thư mục lên nhánh `main` và `develop`.
+- [x] Cài đặt môi trường Python hoặc Docker, kiểm tra chạy `pytest -v`.
+- [x] Triển khai `src/data/dataset.py` và lưu chỉ số chia tập vào `data/splits/`.
 - [ ] Gửi 10 ảnh mẫu (mỗi lớp một ảnh) cho Kim Cương và Thanh Hiền.
 
 ### Kim Cương (SV1)

@@ -22,6 +22,7 @@
 | `TC-08` | Phân tích lỗi | Chạy `analyze_errors()` từ `predictions.csv` | Ma trận nhầm lẫn `10 x 10` có tổng các ô bằng đúng số mẫu; truy ngược được ảnh gốc theo `sample_id` | SV2 | Chưa chạy |
 | `TC-09` | Độ bền vững | Gọi `generate_perturbed_samples(images, seed=42)` | Tạo bộ ảnh xoay, nhiễu, mờ, lệch vị trí cố định dùng chung cho cả 2 mô hình | SV3 | Chưa chạy |
 | `TC-10` | Demo UI | Nạp ảnh chuẩn, ảnh giấy, chụp camera (`st.camera_input`), vẽ trực tiếp và ảnh trống trên Streamlit (qua Docker) | Hiển thị ảnh gốc, ảnh trung gian, nhãn dự đoán, biểu đồ xác suất 10 lớp; cùng nhãn với `evaluate.py`; ảnh trống hiện cảnh báo rõ | SV3 | Chưa chạy |
+| `TC-11` | Ảnh ngoài | Chạy `python -m src.data.external` và kiểm tra riêng `dev`, `eval` | Đủ tệp, đúng nhãn từng ảnh, không trùng mã, đường dẫn hay điểm ảnh. Đối chiếu số lượng theo người và nhãn. | SV2 | Đạt với ảnh thử. Chờ ảnh thật. |
 
 ## 3. Điều kiện nghiệm thu trước khi nộp
 

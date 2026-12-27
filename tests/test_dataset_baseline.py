@@ -1,3 +1,4 @@
+import csv
 import json
 from pathlib import Path
 
@@ -164,14 +165,32 @@ def test_class_distribution_and_sample_export(tmp_path: Path) -> None:
     assert len(records) == NUM_CLASSES
     assert [r["label"] for r in records] == list(range(NUM_CLASSES))
     assert (tmp_path / "samples_manifest.csv").exists()
+    samples = SPLITS_DIR / "samples"
+    with (samples / "samples_manifest.csv").open(encoding="utf-8-sig", newline="") as stream:
+        manifest = list(csv.DictReader(stream))
+    assert manifest == [dict(record, label=str(record["label"])) for record in records]
     for record in records:
-        assert (tmp_path / record["filename"]).exists()
+        generated = cv2.imread(str(tmp_path / record["filename"]), cv2.IMREAD_UNCHANGED)
+        saved = cv2.imread(str(samples / record["filename"]), cv2.IMREAD_UNCHANGED)
+        assert generated is not None and saved is not None
+        np.testing.assert_array_equal(generated, saved, strict=True)
+
+
+def test_failed_export_does_not_publish_manifest(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(cv2, "imwrite", lambda *_: False)
+    images = np.zeros((1, IMAGE_SIZE, IMAGE_SIZE), dtype=np.uint8)
+    data = {"train": (images, np.array([0]), ["mnist_train_00001"])}
+    with pytest.raises(OSError, match="Không lưu"):
+        export_sample_images(data, output_dir=tmp_path)
+    assert not (tmp_path / "samples_manifest.csv").exists()
 
 
 def test_load_external_dataset_reads_manifest(tmp_path: Path) -> None:
     writer_dir = tmp_path / "NguyenMinhHieu"
     writer_dir.mkdir()
-    cv2.imwrite(str(writer_dir / "7_001.png"), np.full((32, 32), 255, dtype=np.uint8))
+    digit = np.full((32, 32), 255, dtype=np.uint8)
+    cv2.putText(digit, "7", (4, 26), cv2.FONT_HERSHEY_SIMPLEX, 1, 0, 2)
+    cv2.imwrite(str(writer_dir / "7_001.png"), digit)
 
     manifest = tmp_path / "manifest.csv"
     manifest.write_text(

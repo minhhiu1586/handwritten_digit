@@ -16,6 +16,9 @@ venv/
 # Dữ liệu thô và ảnh ngoài kích thước lớn
 data/raw/
 data/processed/
+data/external/*.[pP][nN][gG]
+data/external/*.[jJ][pP][gG]
+data/external/*.[jJ][pP][eE][gG]
 data/external/*/*
 !data/external/*/.gitkeep
 
