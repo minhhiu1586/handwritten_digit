@@ -10,6 +10,9 @@ Ba thành viên thống nhất các thông số và giao diện hàm dưới đ�
 | Framework học sâu | TensorFlow / Keras (CPU) | `requirements.txt` |
 | Xử lý ảnh | OpenCV (`opencv-python-headless`) | `requirements.txt` |
 | Giao diện demo | Streamlit + `streamlit-drawable-canvas` | `src/app/streamlit_app.py` |
+| Nguồn chính | Kaggle MNIST in CSV, đọc bằng pandas và NumPy | `src/data/mnist_csv.py` |
+| Dữ liệu bổ sung | Ảnh viết tay của ba thành viên | `data/external/manifest.csv` |
+| Hướng mở rộng | Kaggle EMNIST Letters, 26 lớp riêng | `src/evaluation/robustness.py` |
 | Kích thước ảnh | `28 x 28` | `src/config.py` (`IMAGE_SIZE = 28`) |
 | Số kênh màu | `1` (ảnh xám) | `src/config.py` (`NUM_CHANNELS = 1`) |
 | Shape đầu vào CNN | `(N, 28, 28, 1)` | `src/config.py` (`INPUT_SHAPE`) |
@@ -24,6 +27,8 @@ Ba thành viên thống nhất các thông số và giao diện hàm dưới đ�
 ## 2. Hợp đồng giao diện hàm giữa các module
 
 ### `src/data/dataset.py` (Minh Hiếu, SV2)
+- Cương và Hiền cần đồng bộ `src/config.py` cùng mã đọc CSV. Trên máy mới, chạy [bước chuẩn bị MNIST](../data/README.md) trước khi huấn luyện hoặc đánh giá. Cách gọi `load_dataset()` giữ nguyên.
+- `load_raw_mnist(raw_dir=RAW_DATA_DIR)` đọc `mnist/mnist_train.csv` và `mnist/mnist_test.csv` bên trong `raw_dir`. Chỉ thư mục mặc định hỗ trợ tự tải và dùng bộ nhớ đệm. `MNIST_DOWNLOAD_URL`, `MNIST_CSV_SHA256` và `MNIST_CACHE_PATH` đặt tại `src/config.py`.
 - `load_dataset(seed=42, raw_dir=RAW_DATA_DIR, splits_dir=SPLITS_DIR)` trả về từ điển với 3 khóa `"train"`, `"val"`, `"test"`.
 - Mỗi giá trị là tuple `(images, labels, sample_ids)`:
   - `images`: `np.ndarray` kiểu `uint8`, shape `(N, 28, 28)`.

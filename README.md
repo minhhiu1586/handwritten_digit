@@ -55,6 +55,8 @@ Các sơ đồ thiết kế chi tiết đang được nhóm vẽ bằng `draw.io
 | Nhóm | Công nghệ / Thư viện | Vai trò trong dự án |
 | :--- | :--- | :--- |
 | Ngôn ngữ và đóng gói | Python 3.11, Docker, Docker Compose | Đồng bộ môi trường chạy giữa 3 máy và máy chấm bài |
+| Dữ liệu chính | [Kaggle MNIST in CSV](https://www.kaggle.com/datasets/oddrationale/mnist-in-csv), pandas, NumPy | Đọc 70.000 ảnh chữ số và chia phân tầng bằng scikit-learn |
+| Dữ liệu bổ sung và mở rộng | Ảnh viết tay của ba thành viên, [Kaggle EMNIST Letters](https://www.kaggle.com/datasets/crawford/emnist) | Đánh giá trên ảnh thực tế và phân tích khả năng mở rộng sang chữ cái |
 | Học sâu | TensorFlow / Keras 2.17 (CPU) | Xây dựng, huấn luyện và lưu trữ mô hình `.keras` |
 | Xử lý ảnh và dữ liệu | OpenCV (`opencv-python-headless`), Pillow, NumPy, pandas, scikit-learn | Tiền xử lý ảnh ngoài, chia tập dữ liệu, tính độ đo và xuất CSV |
 | Trực quan hóa | matplotlib, seaborn | Biểu đồ phân bố lớp, đường học Accuracy/Loss, Confusion Matrix, Feature Map |
@@ -91,13 +93,15 @@ handwritten_digit/
 ├── src/                              # Mã nguồn chính chia theo module chức năng
 │   ├── __init__.py
 │   ├── config.py                     # Tham số cấu hình & đường dẫn dùng chung
-│   ├── data/                         # dataset.py [SV2], preprocessing.py [SV1], augmentation.py [SV1]
+│   ├── data/                         # dataset.py, mnist_csv.py [SV2], preprocessing.py, augmentation.py [SV1]
 │   ├── models/                       # baseline_model.py [SV2], improved_model.py [SV3]
 │   ├── training/                     # train_baseline.py [SV2], train_improved.py [SV3]
 │   ├── evaluation/                   # evaluate.py [SV1], error_analysis.py & visualize.py [SV2], compare.py & robustness.py [SV3]
 │   └── app/                          # predict.py [SV3], streamlit_app.py [SV3]
 │
 ├── data/                             # Quản lý dữ liệu (ảnh lớn lưu ngoài Git)
+│   ├── raw/mnist/                    # Hai tệp CSV gốc từ Kaggle
+│   ├── processed/                    # Bản lưu nhanh tạo từ CSV
 │   ├── external/                     # Ảnh viết tay thực tế theo tên SV + manifest.csv
 │   ├── splits/                       # Chỉ số chia train/val/test cố định (SEED=42)
 │   └── README.md
@@ -124,13 +128,15 @@ handwritten_digit/
 
 ## 5. Hướng dẫn cài đặt và chạy cục bộ
 
+Xem [cách chuẩn bị dữ liệu Kaggle](data/README.md) nếu máy chưa có CSV hoặc cần tải thủ công. Lần chạy đầu sẽ tự tải khi thiếu cả hai tệp. Các lệnh huấn luyện áp dụng khi nhóm đã triển khai mô hình tương ứng.
+
 ### Chạy bằng Docker (khuyên dùng)
 
 Cần cài sẵn Docker Desktop.
 
 ```powershell
-# 1. Build và khởi chạy giao diện demo Streamlit tại http://localhost:8501
-docker compose up --build
+# 1. Chuẩn bị dữ liệu và kiểm tra 10 ảnh mẫu
+docker compose run --rm --build app python -m src.data.dataset
 
 # 2. Chạy kiểm thử tự động trong container
 docker compose run --rm app pytest -v
@@ -138,6 +144,9 @@ docker compose run --rm app pytest -v
 # 3. Chạy huấn luyện trong container (trọng số và CSV tự lưu ra máy thật qua volume)
 docker compose run --rm app python -m src.training.train_baseline
 docker compose run --rm app python -m src.training.train_improved
+
+# 4. Khởi chạy Streamlit tại http://localhost:8501
+docker compose up
 ```
 
 ### Chạy trực tiếp bằng Python 3.11
@@ -151,8 +160,9 @@ python -m venv .venv
 pip install --upgrade pip
 pip install -r requirements.txt
 
-# 3. Chạy kiểm thử tự động từ thư mục gốc
-pytest -v
+# 3. Chuẩn bị dữ liệu và chạy kiểm thử từ thư mục gốc
+python -m src.data.dataset
+python -m pytest -v
 
 # 4. Khởi chạy giao diện demo Streamlit
 streamlit run src/app/streamlit_app.py

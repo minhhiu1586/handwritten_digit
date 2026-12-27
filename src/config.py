@@ -12,6 +12,12 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 # Thư mục dữ liệu
 DATA_DIR = PROJECT_ROOT / "data"
 RAW_DATA_DIR = DATA_DIR / "raw"
+MNIST_CACHE_PATH = DATA_DIR / "processed" / "mnist.npz"
+MNIST_DOWNLOAD_URL = "https://www.kaggle.com/api/v1/datasets/download/oddrationale/mnist-in-csv"
+MNIST_CSV_SHA256 = {
+    "mnist_train.csv": "06e64b0bf65de89c522348319ce5f63f43fb1cb40e1ce3c2ff43c1d3b8a0e14c",
+    "mnist_test.csv": "c5adfcc9ce29069f8a988a6af1dcdc009bba975d2c98a52233661f79d880292b",
+}
 SPLITS_DIR = DATA_DIR / "splits"
 EXTERNAL_DATA_DIR = DATA_DIR / "external"
 EXTERNAL_MANIFEST_PATH = EXTERNAL_DATA_DIR / "manifest.csv"

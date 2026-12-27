@@ -13,6 +13,7 @@ from src.config import (
     EXTERNAL_DATA_DIR,
     EXTERNAL_MANIFEST_PATH,
     IMAGE_SIZE,
+    MNIST_CACHE_PATH,
     NUM_CLASSES,
     RAW_DATA_DIR,
     SEED,
@@ -21,6 +22,7 @@ from src.config import (
     TRAIN_SIZE,
     VALIDATION_SIZE,
 )
+from src.data.mnist_csv import read_kaggle_mnist
 
 DatasetSplit = tuple[np.ndarray, np.ndarray, list[str]]
 REQUIRED_MANIFEST_COLUMNS = {"sample_id", "writer_id", "label", "relative_path", "split"}
@@ -29,33 +31,8 @@ REQUIRED_MANIFEST_COLUMNS = {"sample_id", "writer_id", "label", "relative_path",
 def load_raw_mnist(
     raw_dir: Path = RAW_DATA_DIR,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    raw_dir.mkdir(parents=True, exist_ok=True)
-    cache_path = raw_dir / "mnist.npz"
-
-    if cache_path.exists():
-        with np.load(cache_path) as cached:
-            x_train_full = cached["x_train"]
-            y_train_full = cached["y_train"]
-            x_test = cached["x_test"]
-            y_test = cached["y_test"]
-    else:
-        from tensorflow.keras.datasets import mnist
-
-        (x_train_full, y_train_full), (x_test, y_test) = mnist.load_data()
-        np.savez_compressed(
-            cache_path,
-            x_train=x_train_full,
-            y_train=y_train_full,
-            x_test=x_test,
-            y_test=y_test,
-        )
-
-    return (
-        np.asarray(x_train_full, dtype=np.uint8),
-        np.asarray(y_train_full, dtype=np.int64),
-        np.asarray(x_test, dtype=np.uint8),
-        np.asarray(y_test, dtype=np.int64),
-    )
+    cache_path = MNIST_CACHE_PATH if raw_dir == RAW_DATA_DIR else None
+    return read_kaggle_mnist(raw_dir / "mnist", cache_path)
 
 
 def _validate_raw_arrays(

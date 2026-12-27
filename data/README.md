@@ -2,10 +2,23 @@
 
 ## Nguồn dữ liệu của đề tài 21
 
-- [MNIST in CSV trên Kaggle](https://www.kaggle.com/datasets/oddrationale/mnist-in-csv) chứa chữ số viết tay từ 0 đến 9. Mỗi dòng biểu diễn nhãn và 784 giá trị điểm ảnh của một ảnh 28 × 28.
+- Nhóm dùng [MNIST in CSV của oddrationale trên Kaggle](https://www.kaggle.com/datasets/oddrationale/mnist-in-csv) làm nguồn chính. Mỗi dòng gồm nhãn từ 0 đến 9 và 784 điểm ảnh, theo thứ tự từ `1x1` đến `28x28`.
 - [EMNIST trên Kaggle](https://www.kaggle.com/datasets/crawford/emnist) có nhiều tập con. Nhóm chọn Letters để phân tích hướng mở rộng sang 26 chữ cái tiếng Anh. Tập này tách riêng khỏi thí nghiệm chữ số.
 
-Mã hiện tại tải MNIST qua [Keras](https://keras.io/api/datasets/mnist/) và lưu ở `data/raw/mnist.npz`. Khi báo cáo thí nghiệm, hãy ghi đúng nguồn đã dùng. Nếu chuyển sang CSV, cần đối chiếu nhãn và điểm ảnh theo đúng thứ tự của từng tập trước khi dùng lại chỉ số.
+## Chuẩn bị MNIST trên máy mới
+
+Chạy từ thư mục gốc với Docker Desktop. Lần đầu cần mạng nếu chưa có hai tệp CSV.
+
+```powershell
+docker compose run --rm app python -m src.data.dataset
+```
+
+1. Nếu cả hai CSV chưa có, chương trình tải gói công khai từ Kaggle. Nếu tải tự động thất bại, mở liên kết MNIST ở trên, chọn Download và giải nén `mnist_train.csv` cùng `mnist_test.csv` trực tiếp vào `data/raw/mnist/`.
+2. Chương trình kiểm tra SHA-256 của từng CSV theo `src/config.py`. Nếu thiếu một tệp hoặc sai phiên bản, hãy đối chiếu lại với nhóm. Giữ nguyên thứ tự dòng và nội dung gốc của CSV.
+3. pandas đọc theo lô. NumPy chuyển mỗi hàng thành ảnh xám `uint8` kích thước 28 × 28. Chỉ `preprocessing.py` chuẩn hóa điểm ảnh về [0, 1].
+4. Các lần chạy sau kiểm tra lại hai CSV và dùng bản lưu nhanh `data/processed/mnist.npz`. Không đưa CSV, tệp nén và bản lưu nhanh lên Git.
+
+Ngày 27/12/2026, nhóm đối chiếu từng ảnh theo thứ tự gốc với bản MNIST đã tải qua Keras trên máy Hiếu. Cả 60.000 ảnh huấn luyện và 10.000 ảnh kiểm tra đều khớp nhãn và từng điểm ảnh. Nhóm giữ nguyên bộ chia và 10 ảnh mẫu. Tệp cũ `data/raw/mnist.npz` không còn được đọc. TensorFlow/Keras dùng để xây dựng và huấn luyện CNN.
 
 ## Bộ chia MNIST
 

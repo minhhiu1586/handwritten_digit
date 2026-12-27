@@ -84,7 +84,7 @@ Phụ trách dữ liệu, mô hình CNN cơ bản và phân tích kết quả. P
 #### Nội dung lập trình
 
 `src/data/dataset.py`
-- Tải tập MNIST chuẩn gồm 70.000 ảnh.
+- Tải 70.000 ảnh từ [Kaggle MNIST in CSV](https://www.kaggle.com/datasets/oddrationale/mnist-in-csv) bằng `src/data/mnist_csv.py`.
 - Kiểm tra dữ liệu, kiểu giá trị và nhãn từ 0 đến 9.
 - Thống kê số lượng mẫu ở từng lớp.
 - Chia phân tầng cố định với `SEED = 42` và lưu chỉ số vào `data/splits/` để cả nhóm dùng chung.
