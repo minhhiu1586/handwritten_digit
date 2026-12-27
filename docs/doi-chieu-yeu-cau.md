@@ -9,7 +9,7 @@
 | 2.2 | Đánh giá bằng cùng một chương trình | 25 | Kim Cương |  |  |  |
 | 3.2 | Ghi lại quá trình lựa chọn giải pháp | 20 | Kim Cương |  |  |  |
 | 3.5 | Rà soát hình thức và tính học thuật | 20 | Kim Cương |  |  |  |
-| 2.1 | Bàn giao dữ liệu trước tiên | 20 | Minh Hiếu |  |  |  |
+| 2.1 | Bàn giao dữ liệu trước tiên | 20 | Minh Hiếu | Chương 3 | [Bộ chia](../data/splits/split_summary.json), [10 ảnh mẫu](../data/splits/samples/samples_manifest.csv), [quy trình ảnh ngoài](../data/README.md) | Chờ Cương và Hiền |
 | 1.3 | Xây dựng và giải thích CNN cơ bản | 30 | Minh Hiếu |  |  |  |
 | 2.3 | Phân tích lỗi và ma trận nhầm lẫn | 20 | Minh Hiếu |  |  |  |
 | 3.3 | Chuẩn hóa hình, sơ đồ và bảng biểu | 25 | Minh Hiếu |  |  |  |

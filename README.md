@@ -55,6 +55,8 @@ Các sơ đồ thiết kế chi tiết đang được nhóm vẽ bằng `draw.io
 | Nhóm | Công nghệ / Thư viện | Vai trò trong dự án |
 | :--- | :--- | :--- |
 | Ngôn ngữ và đóng gói | Python 3.11, Docker, Docker Compose | Đồng bộ môi trường chạy giữa 3 máy và máy chấm bài |
+| Dữ liệu chính | [Kaggle MNIST in CSV](https://www.kaggle.com/datasets/oddrationale/mnist-in-csv), pandas, NumPy | Đọc 70.000 ảnh chữ số và chia phân tầng bằng scikit-learn |
+| Dữ liệu bổ sung và mở rộng | Ảnh viết tay của ba thành viên, [Kaggle EMNIST Letters](https://www.kaggle.com/datasets/crawford/emnist) | Đánh giá trên ảnh thực tế và phân tích khả năng mở rộng sang chữ cái |
 | Học sâu | TensorFlow / Keras 2.17 (CPU) | Xây dựng, huấn luyện và lưu trữ mô hình `.keras` |
 | Xử lý ảnh và dữ liệu | OpenCV (`opencv-python-headless`), Pillow, NumPy, pandas, scikit-learn | Tiền xử lý ảnh ngoài, chia tập dữ liệu, tính độ đo và xuất CSV |
 | Trực quan hóa | matplotlib, seaborn | Biểu đồ phân bố lớp, đường học Accuracy/Loss, Confusion Matrix, Feature Map |
@@ -91,15 +93,17 @@ handwritten_digit/
 ├── src/                              # Mã nguồn chính chia theo module chức năng
 │   ├── __init__.py
 │   ├── config.py                     # Tham số cấu hình & đường dẫn dùng chung
-│   ├── data/                         # dataset.py [SV2], preprocessing.py [SV1], augmentation.py [SV1]
+│   ├── data/                         # dataset.py, mnist_csv.py, splits.py, external.py, image_input.py [SV2], preprocessing.py, augmentation.py [SV1]
 │   ├── models/                       # baseline_model.py [SV2], improved_model.py [SV3]
 │   ├── training/                     # train_baseline.py [SV2], train_improved.py [SV3]
 │   ├── evaluation/                   # evaluate.py [SV1], error_analysis.py & visualize.py [SV2], compare.py & robustness.py [SV3]
 │   └── app/                          # predict.py [SV3], streamlit_app.py [SV3]
 │
 ├── data/                             # Quản lý dữ liệu (ảnh lớn lưu ngoài Git)
+│   ├── raw/mnist/                    # Hai tệp CSV gốc từ Kaggle
+│   ├── processed/                    # Bản lưu nhanh tạo từ CSV
 │   ├── external/                     # Ảnh viết tay thực tế theo tên SV + manifest.csv
-│   ├── splits/                       # Chỉ số chia train/val/test cố định (SEED=42)
+│   ├── splits/                       # Chỉ số train và val, giữ nguyên test chính thức
 │   └── README.md
 │
 ├── models/                           # Trọng số mô hình sau huấn luyện (.keras lưu ngoài Git)
@@ -108,9 +112,12 @@ handwritten_digit/
 │
 ├── tests/                            # Kiểm thử tự động (pytest) và kế hoạch kiểm thử
 │   ├── README.md                     # Hướng dẫn chạy pytest & bảng nghiệm thu 15 tiêu chí
-│   ├── ke-hoach-kiem-thu.md          # Danh sách 10 ca kiểm thử trọng yếu (TC-01..TC-10)
+│   ├── ke-hoach-kiem-thu.md          # Các ca kiểm thử TC-01 đến TC-12
 │   ├── test_preprocessing.py         # [SV1]
 │   ├── test_dataset_baseline.py      # [SV2]
+│   ├── test_mnist_csv.py             # [SV2]
+│   ├── test_external.py              # [SV2]
+│   ├── test_image_input.py           # [SV2]
 │   └── test_improved_predict.py      # [SV3]
 │
 └── results/                          # Kết quả thực nghiệm, biểu đồ và minh chứng demo
@@ -124,20 +131,26 @@ handwritten_digit/
 
 ## 5. Hướng dẫn cài đặt và chạy cục bộ
 
+Xem [cách chuẩn bị dữ liệu Kaggle](data/README.md) nếu máy chưa có CSV hoặc cần tải thủ công. Lần chạy đầu sẽ tự tải khi thiếu cả hai tệp. Các lệnh huấn luyện áp dụng khi nhóm đã triển khai mô hình tương ứng.
+
 ### Chạy bằng Docker (khuyên dùng)
 
 Cần cài sẵn Docker Desktop.
 
 ```powershell
-# 1. Build và khởi chạy giao diện demo Streamlit tại http://localhost:8501
-docker compose up --build
+# 1. Nghiệm thu MNIST và 10 ảnh mẫu trước khi xuất lại dữ liệu
+docker compose run --rm --build app python -m pytest -q -s tests/test_dataset_baseline.py -k mnist
 
-# 2. Chạy kiểm thử tự động trong container
+# 2. Kiểm kê ảnh viết tay và chạy kiểm thử
+docker compose run --rm app python -m src.data.external
 docker compose run --rm app pytest -v
 
 # 3. Chạy huấn luyện trong container (trọng số và CSV tự lưu ra máy thật qua volume)
 docker compose run --rm app python -m src.training.train_baseline
 docker compose run --rm app python -m src.training.train_improved
+
+# 4. Khởi chạy Streamlit tại http://localhost:8501
+docker compose up
 ```
 
 ### Chạy trực tiếp bằng Python 3.11
@@ -151,8 +164,9 @@ python -m venv .venv
 pip install --upgrade pip
 pip install -r requirements.txt
 
-# 3. Chạy kiểm thử tự động từ thư mục gốc
-pytest -v
+# 3. Chuẩn bị dữ liệu và chạy kiểm thử từ thư mục gốc
+python -m pytest -q -s tests/test_dataset_baseline.py -k mnist
+python -m pytest -v
 
 # 4. Khởi chạy giao diện demo Streamlit
 streamlit run src/app/streamlit_app.py
@@ -169,7 +183,7 @@ python -m src.training.train_improved
 | Quản lý và phân công | [phan-cong.md](docs/phan-cong.md), [ban-giao.md](docs/ban-giao.md), [tien-do.csv](docs/tien-do.csv) | Phân công 15 tiêu chí (330 điểm), mốc bàn giao 4 tuần và trạng thái thực hiện |
 | Kỹ thuật và nội quy | [quy-uoc-ky-thuat.md](docs/quy-uoc-ky-thuat.md), [CONTRIBUTING.md](CONTRIBUTING.md) | Hợp đồng dữ liệu/hàm, quy tắc Git và chuẩn commit tiếng Việt có dấu |
 | Sơ đồ thiết kế | [docs/diagrams/README.md](docs/diagrams/README.md) | Quản lý sơ đồ `.drawio` và ảnh xuất độ phân giải cao cho báo cáo |
-| Kiểm thử | [tests/ke-hoach-kiem-thu.md](tests/ke-hoach-kiem-thu.md), [tests/README.md](tests/README.md) | 10 ca kiểm thử trọng yếu và bảng tiêu chí nghiệm thu của 3 thành viên |
+| Kiểm thử | [tests/ke-hoach-kiem-thu.md](tests/ke-hoach-kiem-thu.md), [tests/README.md](tests/README.md) | 12 ca kiểm thử trọng yếu và bảng tiêu chí nghiệm thu của 3 thành viên |
 | Đối chiếu và tham khảo | [docs/doi-chieu-yeu-cau.md](docs/doi-chieu-yeu-cau.md), [docs/tai-lieu-tham-khao.md](docs/tai-lieu-tham-khao.md) | Đối chiếu 15 tiêu chí chấm điểm, 5 yêu cầu bắt buộc và tài liệu tham khảo chuẩn IEEE |
 
 ### Trạng thái triển khai theo giai đoạn

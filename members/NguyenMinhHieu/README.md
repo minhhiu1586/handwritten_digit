@@ -9,12 +9,16 @@ Phần này cần triển khai sớm nhất vì cả Kim Cương và Thanh Hiề
 ## Phạm vi tệp phụ trách
 
 - Mã nguồn:
-  - `src/data/dataset.py`: tải MNIST, kiểm tra nhãn, chia phân tầng cố định (`54.000 / 6.000 / 10.000`), quản lý ảnh viết tay thực tế
+  - `src/data/external.py` kiểm tra [ảnh thực tế](../../data/README.md#ảnh-viết-tay-của-nhóm).
+  - `src/data/image_input.py` đọc ảnh và thống nhất thứ tự kênh màu trước tiền xử lý.
+  - `src/data/mnist_csv.py` tải và kiểm tra CSV Kaggle, quản lý tệp đệm.
+  - `src/data/splits.py` chia phân tầng 60.000 ảnh thành 54.000 ảnh train và 6.000 ảnh validation, kiểm tra chỉ số và thống kê đã lưu.
+  - `src/data/dataset.py` ghép ảnh với nhãn và mã mẫu, giữ nguyên 10.000 ảnh test, xuất ảnh mẫu và đọc ảnh của nhóm.
   - `src/models/baseline_model.py`: kiến trúc CNN cơ bản (V0)
   - `src/training/train_baseline.py`: huấn luyện CNN cơ bản và lưu `models/baseline/baseline.keras`
   - `src/evaluation/error_analysis.py`: phân tích lỗi, Confusion Matrix `10 x 10`
   - `src/evaluation/visualize.py`: trực quan hóa dữ liệu, đường học, Feature Map và chuẩn hóa biểu đồ báo cáo
-- Kiểm thử tự động: `tests/test_dataset_baseline.py`
+- Kiểm thử tự động gồm `tests/test_dataset_baseline.py`, `tests/test_mnist_csv.py`, `tests/test_external.py` và `tests/test_image_input.py`.
 - Tài liệu và nhật ký cá nhân: `docs/01-phan-tich-loi.md`, `docs/02-nguon.md`, `worklog.md`
 - Thư mục quản lý: `data/`, `models/baseline/`, `results/analysis/`, `results/figures/`
 

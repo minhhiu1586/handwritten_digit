@@ -8,5 +8,11 @@ __pycache__/
 .ipynb_checkpoints/
 .env
 data/raw/
+data/processed/
+data/external/**
+!data/external/manifest.csv
+*.keras
+*.h5
+AGENTS.md
 results/figures/*.png
 *.log

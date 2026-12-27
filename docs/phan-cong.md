@@ -84,7 +84,7 @@ Phụ trách dữ liệu, mô hình CNN cơ bản và phân tích kết quả. P
 #### Nội dung lập trình
 
 `src/data/dataset.py`
-- Tải tập MNIST chuẩn gồm 70.000 ảnh.
+- Tải 70.000 ảnh từ [Kaggle MNIST in CSV](https://www.kaggle.com/datasets/oddrationale/mnist-in-csv) bằng `src/data/mnist_csv.py`.
 - Kiểm tra dữ liệu, kiểu giá trị và nhãn từ 0 đến 9.
 - Thống kê số lượng mẫu ở từng lớp.
 - Chia phân tầng cố định với `SEED = 42` và lưu chỉ số vào `data/splits/` để cả nhóm dùng chung.
@@ -250,9 +250,9 @@ Chi tiết các mốc bàn giao và cách kiểm tra từng mốc xem tại [doc
 ## V. Việc nhóm cần thực hiện ngay trong buổi đầu tiên
 
 ### Minh Hiếu (SV2)
-- [ ] Tạo repository GitHub chung và đẩy bộ khung thư mục lên nhánh `main` và `develop`.
-- [ ] Cài đặt môi trường Python hoặc Docker, kiểm tra chạy `pytest -v`.
-- [ ] Triển khai `src/data/dataset.py` và lưu chỉ số chia tập vào `data/splits/`.
+- [x] Tạo repository GitHub chung và đẩy bộ khung thư mục lên nhánh `main` và `develop`.
+- [x] Cài đặt môi trường Python hoặc Docker, kiểm tra chạy `pytest -v`.
+- [x] Triển khai `src/data/dataset.py` và lưu chỉ số chia tập vào `data/splits/`.
 - [ ] Gửi 10 ảnh mẫu (mỗi lớp một ảnh) cho Kim Cương và Thanh Hiền.
 
 ### Kim Cương (SV1)
