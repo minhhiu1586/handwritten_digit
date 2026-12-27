@@ -81,7 +81,14 @@ streamlit run src/app/streamlit_app.py
 docker compose up --build
 ```
 
-## 5. Quyền phụ trách theo thư mục và module
+## 5. Quy chuẩn viết mã nguồn (Clean Code)
+
+1. Không viết chú thích (`#` hay docstring) trong mã nguồn Python (`.py`). Đặt tên module, lớp, hàm, biến rõ nghĩa, kèm type hints và tách hàm ngắn gọn theo nguyên lý đơn trách nhiệm (SRP) để mã nguồn tự giải thích.
+2. Tổ chức mã nguồn theo 3 tầng tương đương MVC: Tầng Model (`src/data/`, `src/models/`), Tầng Service/Controller (`src/training/`, `src/evaluation/`, `src/app/predict.py`) và Tầng View (`src/app/streamlit_app.py` chỉ hiển thị và gọi `predict.py`).
+3. Sau mỗi đầu việc, chạy `docker compose run --rm app pytest -v`, ghi rõ số ca đạt và bỏ qua rồi commit theo mục 2 khi có `0 failed`. Cập nhật nhật ký cá nhân và `docs/tien-do.csv`.
+4. Mọi thông báo hiển thị trên giao diện hoặc lỗi đầu vào phải ngắn gọn, tự nhiên (5 đến 10 từ), tránh thuật ngữ kỹ thuật khó hiểu.
+
+## 6. Quyền phụ trách theo thư mục và module
 
 | Đường dẫn | Người phụ trách chính | Ghi chú phối hợp |
 | --- | --- | --- |
@@ -90,7 +97,7 @@ docker compose up --build
 | `src/data/dataset.py`, `src/models/baseline_model.py`, `src/training/train_baseline.py`, `src/evaluation/error_analysis.py`, `src/evaluation/visualize.py` | Minh Hiếu (SV2) | Triển khai `dataset.py` đầu tiên (T1 N2) |
 | `src/models/improved_model.py`, `src/training/train_improved.py`, `src/evaluation/compare.py`, `src/evaluation/robustness.py`, `src/app/` | Thanh Hiền (SV3) | Dùng chung `data/splits/` và `preprocessing.py` |
 | `tests/test_preprocessing.py` | Kim Cương (SV1) | Chạy bằng `pytest -v` |
-| `tests/test_dataset_baseline.py` | Minh Hiếu (SV2) | Chạy bằng `pytest -v` |
+| `tests/test_dataset_baseline.py`, `tests/test_mnist_csv.py`, `tests/test_external.py`, `tests/test_image_input.py` | Minh Hiếu (SV2) | Kiểm tra dữ liệu, đầu vào và mô hình cơ bản |
 | `tests/test_improved_predict.py` | Thanh Hiền (SV3) | Chạy bằng `pytest -v` |
 | `members/TranDangThiKimCuong/` | Kim Cương (SV1) | Tài liệu nghiên cứu và `worklog.md` |
 | `members/NguyenMinhHieu/` | Minh Hiếu (SV2) | Tài liệu nghiên cứu và `worklog.md` |

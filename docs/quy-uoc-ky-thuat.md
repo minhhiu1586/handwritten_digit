@@ -26,6 +26,8 @@ Ba thành viên thống nhất các thông số và giao diện hàm dưới đ�
 
 ## 2. Hợp đồng giao diện hàm giữa các module
 
+Các giá trị trong `src/config.py` giữ nguyên. Cương và Hiền dùng chung `SEED`, `INPUT_SHAPE` và `NUM_CLASSES` khi triển khai và kiểm thử. Khung hàm đã ghi rõ kiểu mảng NumPy và mô hình Keras. Tên hàm, thứ tự đối số và giá trị mặc định giữ nguyên.
+
 ### `src/data/dataset.py` (Minh Hiếu, SV2)
 - Cương và Hiền cần đồng bộ `src/config.py` cùng mã đọc CSV. Trên máy mới, chạy [bước chuẩn bị MNIST](../data/README.md) trước khi huấn luyện hoặc đánh giá. Cách gọi `load_dataset()` giữ nguyên.
 - `load_raw_mnist(raw_dir=RAW_DATA_DIR)` đọc `mnist/mnist_train.csv` và `mnist/mnist_test.csv` bên trong `raw_dir`. Chỉ thư mục mặc định hỗ trợ tự tải và dùng bộ nhớ đệm. `MNIST_DOWNLOAD_URL`, `MNIST_CSV_SHA256` và `MNIST_CACHE_PATH` đặt tại `src/config.py`.
@@ -62,6 +64,7 @@ Ví dụ, điểm đỏ là `[255, 0, 0]` trong RGB và `[0, 0, 255]` trong BGR.
 Kiểm tra từ thư mục gốc bằng `docker compose run --rm app pytest -v tests/test_image_input.py`. Kiểm tra nhãn dự đoán giữa demo và chương trình đánh giá thực hiện sau khi ghép mô hình.
 
 ### `src/data/preprocessing.py` và `src/data/augmentation.py` (Kim Cương, SV1)
+- Khi `return_steps=True`, `preprocess_external_image` trả về cặp `(ảnh đã xử lý, ảnh trung gian theo tên bước)`. Mỗi giá trị trong từ điển ảnh trung gian là một mảng NumPy.
 - `preprocess_mnist(images)` nhận `uint8 (N, 28, 28)`, trả `float32 (N, 28, 28, 1)` trong `[0, 1]`. Chỉ hàm của Kim Cương thực hiện chia 255 để tránh chuẩn hóa hai lần.
 - `preprocess_external_image(image, return_steps=False)` nhận ảnh xám hoặc RGB `uint8` chứa một chữ số, trả `float32 (1, 28, 28, 1)` nền tối, nét sáng, giá trị trong `[0, 1]`. Nếu ảnh trống hoặc không phát hiện được chữ số thì báo `ValueError` rõ ràng.
 - `augment_image(image, seed=None)` tạo biến thể nhẹ (xoay, dịch, tỷ lệ), chỉ dùng khi huấn luyện, không áp dụng cho tập validation hoặc test.
@@ -77,6 +80,7 @@ Kiểm tra từ thư mục gốc bằng `docker compose run --rm app pytest -v t
 - Ghi đầy đủ cấu hình huấn luyện (`epoch`, `batch_size`, `optimizer`, `learning_rate`), phiên bản tiền xử lý và lịch sử học cho từng lần chạy.
 
 ### `src/evaluation/` (Kim Cương, Minh Hiếu, Thanh Hiền)
+- `generate_perturbed_samples(images, seed=SEED)` nhận mảng ảnh NumPy và trả về từ điển các mảng theo điều kiện. Khi cùng dữ liệu và seed, từng mảng phải khớp cả kiểu và giá trị điểm ảnh.
 - `src/evaluation/evaluate.py` (Kim Cương) xuất kết quả vào `results/runs/<run_id>/` đúng cột theo `results/templates/`:
   - `metrics.csv`: `run_id,split,condition,class_id,n_samples,accuracy,precision,recall,f1,ms_per_image` (Accuracy và F1 lưu trong đoạn `[0, 1]`; `class_id` ghi `macro` cho dòng tổng hợp hoặc 0 đến 9 cho từng lớp).
   - `predictions.csv`: `run_id,sample_id,split,condition,y_true,y_pred,confidence`.
