@@ -7,10 +7,10 @@
 
 ## Chuẩn bị MNIST trên máy mới
 
-Chạy từ thư mục gốc với Docker Desktop. Lần đầu cần mạng nếu chưa có hai tệp CSV.
+Chạy từ thư mục gốc với Docker Desktop. Lần đầu cần mạng nếu chưa có hai tệp CSV. Khi nhận dữ liệu từ Hiếu, chạy kiểm thử trước để giữ nguyên bộ chia và 10 ảnh mẫu trong Git.
 
 ```powershell
-docker compose run --rm app python -m src.data.dataset
+docker compose run --rm --build app python -m pytest -q -s tests/test_dataset_baseline.py -k mnist
 ```
 
 1. Nếu cả hai CSV chưa có, chương trình tải gói công khai từ Kaggle. Nếu tải tự động thất bại, mở liên kết MNIST ở trên, chọn Download và giải nén `mnist_train.csv` cùng `mnist_test.csv` trực tiếp vào `data/raw/mnist/`.
@@ -32,13 +32,19 @@ MNIST có sẵn 60.000 ảnh huấn luyện và 10.000 ảnh kiểm tra. Nhóm g
 
 Ví dụ, `mnist_train_00017` trỏ đến ảnh thứ 18 của tập gốc vì chỉ số bắt đầu từ 0. Cả train và validation đều giữ tiền tố `mnist_train_`. Muốn biết ảnh thuộc tập nào, hãy tra hai danh sách chỉ số.
 
-Từ thư mục gốc, chạy lệnh sau để tạo lại bộ chia trong thư mục tạm và đối chiếu với hai tệp của nhóm.
+### Nghiệm thu trên từng máy
 
-```powershell
-docker compose run --rm app pytest -v tests/test_dataset_baseline.py -k "split or sample_export"
-```
+Lệnh ở đầu trang chạy 5 ca kiểm thử của TC-01. Có thể bỏ `--build` khi đã có môi trường Docker đúng phiên bản. Kiểm tra các kết quả sau.
 
-Nếu có lỗi, giữ lại tệp hiện tại để kiểm tra và đối chiếu với bản nhóm đã thống nhất. Khi cần tạo lại, dùng thư mục riêng và so sánh kết quả trước khi thay thế bản chung.
+1. Cấu hình có `SEED = 42`, đúng số ảnh ở ba tập, ảnh xám 28 × 28 và 10 lớp.
+2. Bộ chia tạo trong thư mục tạm khớp hai danh sách chỉ số và toàn bộ [thống kê đã lưu](splits/split_summary.json).
+3. Ba tập có đủ nhãn 0 đến 9 và không dùng chung mã ảnh.
+4. Mã, nhãn và từng điểm ảnh của cả 70.000 mẫu khớp với dòng gốc khi đọc lại CSV không dùng tệp đệm. Tập test giữ nguyên thứ tự.
+5. Mười ảnh xuất trong thư mục tạm khớp [danh sách mẫu](splits/samples/samples_manifest.csv), ảnh PNG trong Git và ảnh train tương ứng.
+
+Khi thấy `5 passed`, đối chiếu SHA-256 và 10 mã mẫu theo [bảng bàn giao](../docs/ban-giao.md#xác-nhận-mnist). Các ca ghi `deselected` nằm ngoài bộ lọc MNIST.
+
+Nếu có lỗi, giữ lại tệp và dòng báo lỗi đầu tiên để đối chiếu. Lệnh `python -m src.data.dataset` có thể ghi lại ảnh và danh sách mẫu. Chỉ dùng lệnh đó khi chủ động xuất lại dữ liệu.
 
 ## Ảnh viết tay của nhóm
 

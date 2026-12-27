@@ -43,7 +43,7 @@ docker compose run --rm app pytest -v
 
 | Mục | Tiêu chí | Kết quả thực tế | Minh chứng |
 | --- | --- | --- | --- |
-| 2.1 | Giao 10 ảnh mẫu có nhãn, mỗi lớp một ảnh. Hai bạn tải lại đúng mã mẫu, không giao nhau giữa các tập. | Khớp 10/10 trên máy Hiếu. Chờ hai máy còn lại và ảnh thật. | [Mẫu đã đối chiếu](../data/splits/samples/samples_manifest.csv), [kiểm thử](test_dataset_baseline.py) |
+| 2.1 | Giao 10 ảnh mẫu có nhãn, mỗi lớp một ảnh. Hai bạn tải lại đúng mã mẫu, không giao nhau giữa các tập. | Khớp 70.000 mẫu với CSV và 10/10 ảnh trên máy Hiếu, kể cả khi tải mới trong Docker. Chờ hai máy còn lại và ảnh thật. | [Xác nhận TC-01](../docs/ban-giao.md#xác-nhận-mnist), [kiểm thử](test_dataset_baseline.py) |
 | 1.3 | Tải lại mô hình, dự đoán cùng nhãn trên 10 ảnh mẫu như trước khi lưu. Bàn giao lịch sử huấn luyện và cấu hình. | Chưa kiểm tra | Chưa có |
 | 2.3 | Hàng là nhãn thật, cột là dự đoán. Tổng ô khớp số ảnh. Dẫn ví dụ cho cặp hay nhầm và ghi rõ đâu là nguyên nhân giả định. | Chưa kiểm tra | Chưa có |
 | 3.3 | Có chú thích, tên trục, đơn vị, mã thí nghiệm và nguồn cho từng hình. Số liệu khớp bảng của Cương. | Chưa kiểm tra | Chưa có |

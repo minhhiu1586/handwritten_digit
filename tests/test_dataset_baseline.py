@@ -11,6 +11,7 @@ from src.config import (
     INPUT_SHAPE,
     NUM_CLASSES,
     PIXEL_DTYPE,
+    RAW_DATA_DIR,
     SEED,
     SPLITS_DIR,
     TEST_SIZE,
@@ -18,6 +19,7 @@ from src.config import (
     VALIDATION_SIZE,
 )
 from src.data.dataset import (
+    DatasetSplit,
     create_or_load_splits,
     export_sample_images,
     get_class_distribution,
@@ -25,14 +27,17 @@ from src.data.dataset import (
     load_external_dataset,
     load_raw_mnist,
 )
+from src.data.mnist_csv import read_kaggle_mnist
 from src.models.baseline_model import build_baseline_model
 
 
-def test_split_config_constants() -> None:
+def test_mnist_split_config_constants() -> None:
     assert SEED == 42
     assert TRAIN_SIZE == 54000
     assert VALIDATION_SIZE == 6000
     assert TEST_SIZE == 10000
+    assert IMAGE_SIZE == 28
+    assert NUM_CLASSES == 10
 
 
 @pytest.fixture
@@ -129,6 +134,13 @@ def test_split_rejects_wrong_summary(
     assert _split_files(tmp_path) == saved
 
 
+@pytest.fixture(scope="module")
+def mnist_dataset() -> dict[str, DatasetSplit]:
+    for filename in ("train_indices.npy", "val_indices.npy", "split_summary.json"):
+        assert (SPLITS_DIR / filename).is_file(), f"Thiếu tệp chia tập {filename}"
+    return load_dataset(seed=SEED)
+
+
 def test_mnist_split_matches_saved_indices(tmp_path: Path) -> None:
     _, labels, _, _ = load_raw_mnist()
     train, val = create_or_load_splits(labels, splits_dir=tmp_path)
@@ -136,11 +148,13 @@ def test_mnist_split_matches_saved_indices(tmp_path: Path) -> None:
     np.testing.assert_array_equal(val, np.load(SPLITS_DIR / "val_indices.npy"))
     generated = (tmp_path / "split_summary.json").read_text(encoding="utf-8")
     saved = (SPLITS_DIR / "split_summary.json").read_text(encoding="utf-8")
-    assert json.loads(generated) == json.loads(saved)
+    summary = json.loads(saved)
+    assert json.loads(generated) == summary
+    print(f"\nSHA-256 bộ chia: {summary['sha256']}")
 
 
-def test_load_dataset_splits_and_disjoint_ids() -> None:
-    data = load_dataset(seed=SEED)
+def test_mnist_splits_and_disjoint_ids(mnist_dataset: dict[str, DatasetSplit]) -> None:
+    data = mnist_dataset
     assert set(data.keys()) == {"train", "val", "test"}
 
     train_x, train_y, train_ids = data["train"]
@@ -167,8 +181,32 @@ def test_load_dataset_splits_and_disjoint_ids() -> None:
     assert set(val_ids).isdisjoint(test_ids)
 
 
-def test_class_distribution_and_sample_export(tmp_path: Path) -> None:
-    data = load_dataset(seed=SEED)
+def _check_mnist_rows(
+    split: DatasetSplit,
+    source: str,
+    indices: np.ndarray,
+    images: np.ndarray,
+    labels: np.ndarray,
+) -> None:
+    actual_images, actual_labels, ids = split
+    assert ids == [f"mnist_{source}_{index:05d}" for index in indices]
+    np.testing.assert_array_equal(actual_labels, labels[indices], strict=True)
+    np.testing.assert_array_equal(actual_images, images[indices], strict=True)
+
+
+def test_mnist_matches_csv_rows(mnist_dataset: dict[str, DatasetSplit]) -> None:
+    train_x, train_y, test_x, test_y = read_kaggle_mnist(RAW_DATA_DIR / "mnist", None)
+    for name in ("train", "val"):
+        indices = np.load(SPLITS_DIR / f"{name}_indices.npy", allow_pickle=False)
+        _check_mnist_rows(mnist_dataset[name], "train", indices, train_x, train_y)
+    _check_mnist_rows(mnist_dataset["test"], "test", np.arange(TEST_SIZE), test_x, test_y)
+    print(f"\nKhớp CSV: train {TRAIN_SIZE}, val {VALIDATION_SIZE}, test {TEST_SIZE}")
+
+
+def test_mnist_class_distribution_and_sample_export(
+    tmp_path: Path, mnist_dataset: dict[str, DatasetSplit]
+) -> None:
+    data = mnist_dataset
     dist = get_class_distribution(data)
     assert sum(dist["train"].values()) == TRAIN_SIZE
     assert sum(dist["val"].values()) == VALIDATION_SIZE
@@ -182,11 +220,18 @@ def test_class_distribution_and_sample_export(tmp_path: Path) -> None:
     with (samples / "samples_manifest.csv").open(encoding="utf-8-sig", newline="") as stream:
         manifest = list(csv.DictReader(stream))
     assert manifest == [dict(record, label=str(record["label"])) for record in records]
+    assert {path.name for path in samples.glob("*.png")} == {r["filename"] for r in records}
+    train_x, train_y, train_ids = data["train"]
     for record in records:
+        index = train_ids.index(record["sample_id"])
+        assert record["split"] == "train"
+        assert train_y[index] == record["label"]
         generated = cv2.imread(str(tmp_path / record["filename"]), cv2.IMREAD_UNCHANGED)
         saved = cv2.imread(str(samples / record["filename"]), cv2.IMREAD_UNCHANGED)
         assert generated is not None and saved is not None
+        np.testing.assert_array_equal(saved, train_x[index], strict=True)
         np.testing.assert_array_equal(generated, saved, strict=True)
+    print("\nMã mẫu theo nhãn 0 đến 9:", ", ".join(r["sample_id"] for r in records))
 
 
 def test_failed_export_does_not_publish_manifest(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

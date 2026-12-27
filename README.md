@@ -138,8 +138,8 @@ Xem [cách chuẩn bị dữ liệu Kaggle](data/README.md) nếu máy chưa có
 Cần cài sẵn Docker Desktop.
 
 ```powershell
-# 1. Chuẩn bị dữ liệu và kiểm tra 10 ảnh mẫu
-docker compose run --rm --build app python -m src.data.dataset
+# 1. Nghiệm thu MNIST và 10 ảnh mẫu trước khi xuất lại dữ liệu
+docker compose run --rm --build app python -m pytest -q -s tests/test_dataset_baseline.py -k mnist
 
 # 2. Kiểm kê ảnh viết tay và chạy kiểm thử
 docker compose run --rm app python -m src.data.external
@@ -165,7 +165,7 @@ pip install --upgrade pip
 pip install -r requirements.txt
 
 # 3. Chuẩn bị dữ liệu và chạy kiểm thử từ thư mục gốc
-python -m src.data.dataset
+python -m pytest -q -s tests/test_dataset_baseline.py -k mnist
 python -m pytest -v
 
 # 4. Khởi chạy giao diện demo Streamlit
